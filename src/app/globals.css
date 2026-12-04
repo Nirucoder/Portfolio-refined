@@ -1,0 +1,145 @@
+@font-face {
+  font-family: "Moranga";
+  src: url("/fonts/moranga.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Semibold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  overflow-x: clip;
+  overflow-y: auto;
+  height: auto;
+}
+
+body {
+  overflow-x: clip;
+  min-height: 100%;
+  height: auto;
+}
+
+::selection {
+  background-color: #fc626a;
+  color: #111111;
+}
+
+@layer base {
+  :root,
+  .dark {
+    --background: 0 0% 7%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 11%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 11%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 194 95% 60%;
+    --primary-foreground: 0 0% 7%;
+    --secondary: 0 0% 16%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 16%;
+    --muted-foreground: 0 0% 66%;
+    --accent: 0 0% 16%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 357 96% 68%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 194 95% 60%;
+    --radius: 0.75rem;
+    --brand: #38cdfa;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-[#111111] text-foreground font-sans antialiased;
+  }
+}
+
+.resume-pill {
+  background: linear-gradient(to right, #45d6e7, #38cdfa);
+  box-shadow: 0 0 16px rgba(56, 205, 250, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.resume-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px rgba(56, 205, 250, 0.55);
+}
+
+.wipe-row {
+  position: relative;
+  overflow: hidden;
+}
+
+.wipe-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background-color: #ffffff;
+  transition: width 0.75s cubic-bezier(0.19, 1, 0.22, 1);
+  z-index: 0;
+}
+
+.wipe-row:hover::before,
+.wipe-row:focus-visible::before {
+  width: 100%;
+}
+
+.wipe-row > * {
+  position: relative;
+  z-index: 1;
+  transition: color 0.35s ease;
+}
+
+.wipe-row:hover > *,
+.wipe-row:focus-visible > * {
+  color: #111111;
+}
+
+.wipe-row:hover .wipe-muted,
+.wipe-row:focus-visible .wipe-muted {
+  color: #444444;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+}

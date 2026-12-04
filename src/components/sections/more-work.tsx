@@ -1,0 +1,265 @@
+"use client";
+
+import React, { useState } from "react";
+import { motion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
+import {
+  EXPERIENCE,
+  Experience,
+  ExperienceCategory,
+  SKILLS,
+  SkillNames,
+} from "@/data/constants";
+import Tilt3D from "@/components/ui/tilt-3d";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+const TABS: { key: "all" | ExperienceCategory; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "internships", label: "Internships" },
+  { key: "research", label: "Research" },
+  { key: "academia", label: "Academia" },
+];
+
+function formatDateRange(exp: Experience) {
+  return exp.endDate !== exp.startDate
+    ? `${exp.startDate} – ${exp.endDate}`
+    : exp.startDate;
+}
+
+export default function MoreWorkSection() {
+  const [activeTab, setActiveTab] = useState<"all" | ExperienceCategory>("all");
+  const [selectedExp, setSelectedExp] = useState<Experience | null>(null);
+
+  const visibleExperience =
+    activeTab === "all"
+      ? EXPERIENCE
+      : EXPERIENCE.filter((exp) => exp.category === activeTab);
+
+  return (
+    <section
+      id="experience"
+      className="bg-[#18181d] py-20 md:py-28 px-5 md:px-10 border-t border-white/5 overflow-x-clip"
+    >
+      <div className="max-w-5xl mx-auto">
+        <div className="mb-12 text-left md:text-center">
+          <h2 className="font-sans font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight text-white">
+            my <span className="text-[#F6BA53]">experience</span>.
+          </h2>
+          <p className="text-lg md:text-2xl text-white/65 font-medium mt-2">
+            research, leadership &amp; engineering internships
+          </p>
+
+          {/* Compact category filter tabs */}
+          <div
+            className="mt-6 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-white/10 bg-[#12131a] p-1"
+            role="tablist"
+            aria-label="Filter experience by category"
+          >
+            {TABS.map((tab) => {
+              const isSelected = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${
+                    isSelected
+                      ? "bg-[#F6BA53] text-[#111111] font-semibold"
+                      : "text-white/70 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Alternating left-right vertical timeline */}
+        <div className="relative">
+          <div
+            aria-hidden="true"
+            className="absolute left-5 md:left-1/2 top-0 bottom-0 w-px -translate-x-1/2 bg-white/15"
+          />
+
+          <div className="space-y-9 md:space-y-11">
+            {visibleExperience.map((exp, idx) => {
+              const isLeft = idx % 2 === 0;
+              const dateText = formatDateRange(exp);
+              const indexLabel = String(idx + 1).padStart(2, "0");
+
+              const cardButton = (
+                <button
+                  type="button"
+                  onClick={() => setSelectedExp(exp)}
+                  className="w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38cdfa] rounded-2xl"
+                >
+                  <Tilt3D
+                    maxTilt={5}
+                    glareColor="rgba(56, 205, 250, 0.12)"
+                    className="rounded-2xl border border-white/10 bg-[#12131a]/95 overflow-hidden shadow-[0_14px_40px_rgba(0,0,0,0.4)] hover:border-white/30 transition-colors"
+                  >
+                    <div
+                      className={`p-5 sm:p-6 ${
+                        isLeft ? "md:text-right" : "md:text-left"
+                      } text-left`}
+                    >
+                      <h3 className="font-sans font-bold text-lg sm:text-xl text-white tracking-tight">
+                        {exp.title}
+                      </h3>
+                      <p className="text-sm font-medium text-white/65 mt-0.5">
+                        {exp.company}
+                      </p>
+
+                      <div
+                        className={`mt-3.5 flex flex-wrap items-center gap-2 ${
+                          isLeft ? "md:justify-end" : "md:justify-start"
+                        }`}
+                      >
+                        <span className="font-mono text-xs text-white/80 bg-white/[0.06] border border-white/10 px-3 py-1 rounded-full">
+                          {dateText}
+                        </span>
+                        {exp.active && (
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#43d6a0] bg-[#43d6a0]/10 border border-[#43d6a0]/25 px-2.5 py-0.5 rounded-full">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#43d6a0]" />
+                            Active
+                          </span>
+                        )}
+                        <ArrowUpRight className="w-3.5 h-3.5 text-white/50 ml-1" />
+                      </div>
+                    </div>
+                  </Tilt3D>
+                </button>
+              );
+
+              return (
+                <motion.div
+                  key={`${activeTab}-${exp.id}`}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: idx * 0.04 }}
+                  className="relative grid grid-cols-1 md:grid-cols-2 items-center gap-6 md:gap-12 pl-14 md:pl-0"
+                >
+                  {/* Minimal editorial numbered node */}
+                  <div
+                    aria-hidden="true"
+                    className={`absolute left-5 md:left-1/2 top-6 md:top-1/2 -translate-x-1/2 md:-translate-y-1/2 z-10 w-9 h-9 rounded-full bg-[#18181d] border flex items-center justify-center font-mono text-[11px] font-semibold ${
+                      exp.active
+                        ? "border-[#43d6a0]/70 text-[#43d6a0]"
+                        : "border-white/25 text-white/75"
+                    }`}
+                  >
+                    {indexLabel}
+                  </div>
+
+                  {isLeft ? (
+                    <>
+                      <div className="md:pr-4">{cardButton}</div>
+                      <div className="hidden md:block" />
+                    </>
+                  ) : (
+                    <>
+                      <div className="hidden md:block" />
+                      <div className="md:pl-4">{cardButton}</div>
+                    </>
+                  )}
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Experience Detail Modal */}
+      <Dialog
+        open={Boolean(selectedExp)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedExp(null);
+        }}
+      >
+        <DialogContent className="bg-[#14151c] border-white/15 text-white sm:max-w-lg">
+          {selectedExp && (
+            <>
+              <DialogHeader>
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="font-mono text-xs text-[#F6BA53] bg-[#F6BA53]/10 border border-[#F6BA53]/25 px-3 py-1 rounded-full">
+                    {formatDateRange(selectedExp)}
+                  </span>
+                  {selectedExp.active && (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#43d6a0] bg-[#43d6a0]/10 border border-[#43d6a0]/25 px-2.5 py-0.5 rounded-full">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#43d6a0]" />
+                      Active
+                    </span>
+                  )}
+                </div>
+                <DialogTitle className="font-display text-3xl text-white">
+                  {selectedExp.title}
+                </DialogTitle>
+                <p className="text-sm font-medium text-[#38cdfa]">
+                  {selectedExp.company}
+                </p>
+              </DialogHeader>
+
+              <ul className="mt-2 space-y-2.5 text-sm text-white/80 leading-relaxed">
+                {selectedExp.description.map((point, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <span
+                      className="text-[#38cdfa] text-xs mt-1 shrink-0"
+                      aria-hidden="true"
+                    >
+                      ▶
+                    </span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {selectedExp.skills.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {selectedExp.skills.map((skillKey) => {
+                    const skill = SKILLS[skillKey as SkillNames];
+                    if (!skill) return null;
+                    return (
+                      <span
+                        key={skill.name}
+                        className="inline-flex items-center gap-2 bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-xs font-medium text-white"
+                      >
+                        <img
+                          src={skill.icon}
+                          alt={skill.label}
+                          className="w-4 h-4 object-contain"
+                        />
+                        {skill.label}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+
+              {selectedExp.link && (
+                <div className="mt-5 pt-4 border-t border-white/10">
+                  <a
+                    href={selectedExp.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#38cdfa] text-[#111111] text-xs font-semibold hover:bg-[#51CDE7] transition-colors"
+                  >
+                    View Research Abstract
+                    <ArrowUpRight className="w-4 h-4" />
+                  </a>
+                </div>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}

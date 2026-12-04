@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#14161F"/>
+  <!-- Puffy white chef toque hat -->
+  <path d="M21 22C16.5 22 14 18 16 14C17.5 11 21 10.5 23.5 12C25 8 28.5 6 32 6C35.5 6 39 8 40.5 12C43 10.5 46.5 11 48 14C50 18 47.5 22 43 22H21Z" fill="#FFFFFF"/>
+  <rect x="21" y="21" width="22" height="6" rx="2" fill="#E2E8F0"/>
+  <path d="M27 12V19M32 10V19M37 12V19" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Mouse ears -->
+  <circle cx="17" cy="31" r="9.5" fill="#7B93B0"/>
+  <circle cx="17" cy="31.5" r="5.5" fill="#F9A8D4"/>
+  <circle cx="47" cy="31" r="9.5" fill="#7B93B0"/>
+  <circle cx="47" cy="31.5" r="5.5" fill="#F9A8D4"/>
+
+  <!-- Mouse head / snout -->
+  <ellipse cx="32" cy="40" rx="16" ry="14" fill="#7B93B0"/>
+  <ellipse cx="32" cy="44" rx="10" ry="7.5" fill="#94ACC7"/>
+
+  <!-- Eyes -->
+  <circle cx="25.5" cy="37.5" r="2.6" fill="#0F172A"/>
+  <circle cx="26.3" cy="36.7" r="0.9" fill="#FFFFFF"/>
+  <circle cx="38.5" cy="37.5" r="2.6" fill="#0F172A"/>
+  <circle cx="39.3" cy="36.7" r="0.9" fill="#FFFFFF"/>
+
+  <!-- Pink nose -->
+  <ellipse cx="32" cy="43.5" rx="3.3" ry="2.4" fill="#FB7185"/>
+  <ellipse cx="31.2" cy="42.8" rx="1" ry="0.6" fill="#FFE4E6"/>
+
+  <!-- Whiskers -->
+  <path d="M13 42L22 43.5M12 46.5L22 46M51 42L42 43.5M52 46.5L42 46" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
