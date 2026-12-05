@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import {
@@ -25,30 +26,35 @@ const TABS: { key: "all" | ExperienceCategory; label: string }[] = [
   { key: "academia", label: "Academia" },
 ];
 
-function CompanyLogo({ company, className = "w-5 h-5" }: { company: string; className?: string }) {
+const COMPANY_LOGOS: Record<string, string> = {
+  SpazorLabs: "/assets/company-logos/spazorlabs.png",
+  EvoDoc: "/assets/company-logos/evodoc.png",
+  "UROP, SRMIST": "/assets/company-logos/urop.png",
+};
+
+function CompanyLogo({
+  company,
+  className = "w-7 h-7",
+}: {
+  company: string;
+  className?: string;
+}) {
+  const image = COMPANY_LOGOS[company];
+  if (image) {
+    return (
+      <span className={`relative block shrink-0 ${className}`} aria-hidden="true">
+        <Image
+          src={image}
+          alt=""
+          fill
+          sizes="32px"
+          className="object-contain"
+        />
+      </span>
+    );
+  }
+
   switch (company) {
-    case "SpazorLabs":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="#FC626A" strokeWidth="1.8" />
-          <path d="M9 10.5L15 8.5L11 13.5L15 15.5" stroke="#ffffff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case "UROP, SRMIST":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <circle cx="12" cy="12" r="8.5" stroke="#38cdfa" strokeWidth="1.6" />
-          <path d="M8 9.5V13C8 15.2 9.8 16.8 12 16.8C14.2 16.8 16 15.2 16 13V9.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="12" cy="7.5" r="1.2" fill="#38cdfa" />
-        </svg>
-      );
-    case "EvoDoc":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="#43d6a0" strokeWidth="1.7" />
-          <path d="M12 7.5V16.5M7.5 12H16.5" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      );
     case "Foresight Research Group":
       return (
         <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
@@ -179,7 +185,7 @@ export default function MoreWorkSection() {
                         }`}
                       >
                         <div className="w-9 h-9 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0">
-                          <CompanyLogo company={exp.company} className="w-5 h-5" />
+                          <CompanyLogo company={exp.company} className="w-7 h-7" />
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-sans font-bold text-lg sm:text-xl text-white tracking-tight truncate">
@@ -235,7 +241,7 @@ export default function MoreWorkSection() {
                         : "border-white/20"
                     }`}
                   >
-                    <CompanyLogo company={exp.company} className="w-5 h-5" />
+                    <CompanyLogo company={exp.company} className="w-7 h-7" />
                   </div>
 
                   {isLeft ? (
@@ -280,7 +286,7 @@ export default function MoreWorkSection() {
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0">
-                    <CompanyLogo company={selectedExp.company} className="w-5 h-5" />
+                    <CompanyLogo company={selectedExp.company} className="w-7 h-7" />
                   </div>
                   <div>
                     <DialogTitle className="font-display text-3xl text-white">

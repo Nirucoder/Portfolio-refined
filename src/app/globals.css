@@ -34,6 +34,29 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --project-card-bg: #F4F6F9;
+  --project-card-border: #DDE3EC;
+  --project-card-title: #121826;
+  --project-card-muted: #5B6678;
+  --project-panel: rgb(13 19 32 / 92%);
+  --project-panel-text: #E8EDF5;
+  --project-panel-description: #B6C0D1;
+  --project-panel-tag: #1F2A3F;
+  --project-accent: #22D3EE;
+  --project-accent-hover: #67E8F9;
+  --project-accent-ink: #0D1320;
+  --project-github-border: #3A475E;
+  --project-metric: #3DDC97;
+}
+
+.dark {
+  --project-card-bg: #171D29;
+  --project-card-border: #344054;
+  --project-card-title: #E8EDF5;
+  --project-card-muted: #B6C0D1;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 84px;
@@ -85,6 +108,43 @@ body {
 
   body {
     @apply bg-[#111111] text-foreground font-sans antialiased;
+  }
+}
+
+.project-card:focus-within {
+  outline: 1px solid rgb(34 211 238 / 60%);
+  outline-offset: -1px;
+}
+
+.project-detail-panel {
+  transition-duration: 250ms;
+}
+
+.project-card:focus-within .project-card-image,
+.project-card[data-open="true"] .project-card-image {
+  @apply scale-105;
+}
+
+.project-card:focus-within .project-detail-panel,
+.project-card[data-open="true"] .project-detail-panel {
+  @apply translate-y-0 opacity-100;
+}
+
+@media (hover: hover) {
+  .project-card:hover {
+    outline: 1px solid rgb(34 211 238 / 60%);
+    outline-offset: -1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card-image {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .project-detail-panel {
+    transition: none !important;
   }
 }
 
