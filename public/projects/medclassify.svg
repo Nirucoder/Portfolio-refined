@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#0D1320"/>
+  <rect x="60" y="40" width="250" height="320" rx="14" fill="#F4F6F9"/>
+  <rect x="84" y="68" width="120" height="12" rx="6" fill="#121826"/>
+  <rect x="84" y="96" width="190" height="8" rx="4" fill="#B6C0D1"/>
+  <rect x="84" y="114" width="170" height="8" rx="4" fill="#B6C0D1"/>
+  <rect x="84" y="132" width="196" height="8" rx="4" fill="#B6C0D1"/>
+  <rect x="84" y="170" width="100" height="10" rx="5" fill="#5B6678"/>
+  <rect x="84" y="192" width="190" height="8" rx="4" fill="#B6C0D1"/>
+  <rect x="84" y="210" width="150" height="8" rx="4" fill="#B6C0D1"/>
+  <rect x="84" y="228" width="180" height="8" rx="4" fill="#B6C0D1"/>
+  <rect x="84" y="290" width="90" height="30" rx="4" fill="none" stroke="#5B6678" stroke-dasharray="4 3"/>
+  <rect x="60" y="188" width="250" height="3" fill="#22D3EE" opacity=".85"/>
+  <g stroke="#22D3EE" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M46 80V54a14 14 0 0 1 14-14h26"/>
+    <path d="M284 40h26a14 14 0 0 1 14 14v26"/>
+    <path d="M46 320v26a14 14 0 0 0 14 14h26"/>
+    <path d="M324 320v26a14 14 0 0 1-14 14h-26"/>
+  </g>
+  <rect x="360" y="60" width="230" height="280" rx="14" fill="#161E2E"/>
+  <text x="382" y="94" fill="#B6C0D1" font-size="13" font-family="system-ui">Classification</text>
+  <text x="382" y="132" fill="#E8EDF5" font-size="16" font-family="system-ui" font-weight="600">Prescription</text>
+  <rect x="382" y="142" width="186" height="10" rx="5" fill="#1F2A3F"/>
+  <rect x="382" y="142" width="177" height="10" rx="5" fill="#3DDC97"/>
+  <text x="382" y="190" fill="#B6C0D1" font-size="14" font-family="system-ui">Lab report</text>
+  <rect x="382" y="198" width="186" height="8" rx="4" fill="#1F2A3F"/>
+  <rect x="382" y="198" width="9" height="8" rx="4" fill="#5B6678"/>
+  <text x="382" y="238" fill="#B6C0D1" font-size="14" font-family="system-ui">Scan</text>
+  <rect x="382" y="246" width="186" height="8" rx="4" fill="#1F2A3F"/>
+  <rect x="382" y="246" width="5" height="8" rx="4" fill="#5B6678"/>
+  <rect x="382" y="284" width="104" height="32" rx="16" fill="#22D3EE"/>
+  <text x="434" y="305" fill="#0D1320" font-size="14" font-family="system-ui" font-weight="700" text-anchor="middle">95% · 480ms</text>
+</svg>

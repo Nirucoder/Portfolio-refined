@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#0D1320"/>
+  <rect x="24" y="24" width="592" height="352" rx="18" fill="#111A2A" stroke="#27334A"/>
+  <rect x="42" y="42" width="556" height="34" rx="9" fill="#161E2E"/>
+  <circle cx="60" cy="59" r="6" fill="#FC626A"/>
+  <text x="76" y="64" fill="#E8EDF5" font-size="13" font-family="system-ui" font-weight="700">CRISIS CONNECT</text>
+  <text x="478" y="64" fill="#B6C0D1" font-size="11" font-family="system-ui">INCIDENT #2048</text>
+  <rect x="42" y="92" width="368" height="260" rx="12" fill="#172333"/>
+  <path d="M42 154h368M42 222h368M42 286h368M112 92v260M190 92v260M276 92v260M348 92v260" stroke="#29394A" stroke-width="3"/>
+  <path d="M62 320L136 280L200 294L246 230L315 211L374 135" fill="none" stroke="#22D3EE" stroke-width="4" stroke-dasharray="8 6"/>
+  <g>
+    <circle cx="136" cy="280" r="13" fill="#3DDC97"/><circle cx="136" cy="280" r="5" fill="#0D1320"/>
+    <circle cx="246" cy="230" r="13" fill="#22D3EE"/><circle cx="246" cy="230" r="5" fill="#0D1320"/>
+    <circle cx="374" cy="135" r="13" fill="#FC626A"/><circle cx="374" cy="135" r="5" fill="#0D1320"/>
+  </g>
+  <rect x="428" y="92" width="170" height="124" rx="12" fill="#161E2E"/>
+  <text x="446" y="120" fill="#B6C0D1" font-size="11" font-family="system-ui">ACTIVE VOLUNTEERS</text>
+  <text x="446" y="166" fill="#E8EDF5" font-size="34" font-family="system-ui" font-weight="700">24</text>
+  <text x="494" y="164" fill="#3DDC97" font-size="12" font-family="system-ui">+6 nearby</text>
+  <rect x="446" y="184" width="128" height="6" rx="3" fill="#1F2A3F"/>
+  <rect x="446" y="184" width="96" height="6" rx="3" fill="#3DDC97"/>
+  <rect x="428" y="232" width="170" height="120" rx="12" fill="#161E2E"/>
+  <text x="446" y="260" fill="#B6C0D1" font-size="11" font-family="system-ui">RESPONSE STATUS</text>
+  <circle cx="454" cy="286" r="5" fill="#FC626A"/>
+  <text x="468" y="290" fill="#E8EDF5" font-size="12" font-family="system-ui">Medical support</text>
+  <circle cx="454" cy="314" r="5" fill="#3DDC97"/>
+  <text x="468" y="318" fill="#E8EDF5" font-size="12" font-family="system-ui">Supply route clear</text>
+</svg>

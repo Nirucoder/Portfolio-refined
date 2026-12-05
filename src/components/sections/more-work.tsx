@@ -30,6 +30,8 @@ const COMPANY_LOGOS: Record<string, string> = {
   SpazorLabs: "/assets/company-logos/spazorlabs.png",
   EvoDoc: "/assets/company-logos/evodoc.png",
   "UROP, SRMIST": "/assets/company-logos/urop.png",
+  "SRM Insider": "/assets/company-logos/srm-insider.png",
+  "Team Envision": "/assets/company-logos/team-envision.png",
 };
 
 function CompanyLogo({
@@ -48,7 +50,7 @@ function CompanyLogo({
           alt=""
           fill
           sizes="32px"
-          className="object-contain"
+          className={company === "SRM Insider" ? "object-cover" : "object-contain"}
         />
       </span>
     );
@@ -60,21 +62,6 @@ function CompanyLogo({
         <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
           <path d="M3.5 17L9.5 8.5L13.5 13.5L16.5 10L20.5 17H3.5Z" stroke="#F6BA53" strokeWidth="1.7" strokeLinejoin="round" />
           <circle cx="16.5" cy="6.5" r="1.5" fill="#ffffff" />
-        </svg>
-      );
-    case "SRM Insider":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="4" y="4" width="16" height="16" rx="4" stroke="#38cdfa" strokeWidth="1.6" />
-          <path d="M8.5 15.5L12 8.5L15.5 15.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="12" cy="14" r="1" fill="#38cdfa" />
-        </svg>
-      );
-    case "Team Envision":
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M3 12C5.5 7.8 8.5 6 12 6C15.5 6 18.5 7.8 21 12C18.5 16.2 15.5 18 12 18C8.5 18 5.5 16.2 3 12Z" stroke="#FE7D84" strokeWidth="1.7" />
-          <circle cx="12" cy="12" r="2.6" fill="#ffffff" />
         </svg>
       );
     default:

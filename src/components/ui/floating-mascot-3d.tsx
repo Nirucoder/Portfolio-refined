@@ -486,7 +486,7 @@ export default function FloatingMascot3D() {
     <div
       ref={hostRef}
       aria-hidden="true"
-      className="fixed inset-0 z-40 pointer-events-none"
+      className="mascot-canvas-host fixed inset-0 z-40 pointer-events-none"
     />
   );
 }
