@@ -25,6 +25,62 @@ const TABS: { key: "all" | ExperienceCategory; label: string }[] = [
   { key: "academia", label: "Academia" },
 ];
 
+function CompanyLogo({ company, className = "w-5 h-5" }: { company: string; className?: string }) {
+  switch (company) {
+    case "SpazorLabs":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="#FC626A" strokeWidth="1.8" />
+          <path d="M9 10.5L15 8.5L11 13.5L15 15.5" stroke="#ffffff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "UROP, SRMIST":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" stroke="#38cdfa" strokeWidth="1.6" />
+          <path d="M8 9.5V13C8 15.2 9.8 16.8 12 16.8C14.2 16.8 16 15.2 16 13V9.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="12" cy="7.5" r="1.2" fill="#38cdfa" />
+        </svg>
+      );
+    case "EvoDoc":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="#43d6a0" strokeWidth="1.7" />
+          <path d="M12 7.5V16.5M7.5 12H16.5" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+    case "Foresight Research Group":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path d="M3.5 17L9.5 8.5L13.5 13.5L16.5 10L20.5 17H3.5Z" stroke="#F6BA53" strokeWidth="1.7" strokeLinejoin="round" />
+          <circle cx="16.5" cy="6.5" r="1.5" fill="#ffffff" />
+        </svg>
+      );
+    case "SRM Insider":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="4" stroke="#38cdfa" strokeWidth="1.6" />
+          <path d="M8.5 15.5L12 8.5L15.5 15.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="12" cy="14" r="1" fill="#38cdfa" />
+        </svg>
+      );
+    case "Team Envision":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path d="M3 12C5.5 7.8 8.5 6 12 6C15.5 6 18.5 7.8 21 12C18.5 16.2 15.5 18 12 18C8.5 18 5.5 16.2 3 12Z" stroke="#FE7D84" strokeWidth="1.7" />
+          <circle cx="12" cy="12" r="2.6" fill="#ffffff" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path d="M6 7L12 17L18 7" stroke="#F6BA53" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="12" cy="7" r="1.5" fill="#ffffff" />
+        </svg>
+      );
+  }
+}
+
 function formatDateRange(exp: Experience) {
   return exp.endDate !== exp.startDate
     ? `${exp.startDate} – ${exp.endDate}`
@@ -54,7 +110,7 @@ export default function MoreWorkSection() {
             research, leadership &amp; engineering internships
           </p>
 
-          {/* Compact category filter tabs */}
+          {/* Category filter tabs */}
           <div
             className="mt-6 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-white/10 bg-[#12131a] p-1"
             role="tablist"
@@ -82,18 +138,17 @@ export default function MoreWorkSection() {
           </div>
         </div>
 
-        {/* Alternating left-right vertical timeline */}
+        {/* Fast-scanning vertical timeline with company logos & Active badges */}
         <div className="relative">
           <div
             aria-hidden="true"
             className="absolute left-5 md:left-1/2 top-0 bottom-0 w-px -translate-x-1/2 bg-white/15"
           />
 
-          <div className="space-y-9 md:space-y-11">
+          <div className="space-y-8 md:space-y-10">
             {visibleExperience.map((exp, idx) => {
               const isLeft = idx % 2 === 0;
               const dateText = formatDateRange(exp);
-              const indexLabel = String(idx + 1).padStart(2, "0");
 
               const cardButton = (
                 <button
@@ -111,13 +166,31 @@ export default function MoreWorkSection() {
                         isLeft ? "md:text-right" : "md:text-left"
                       } text-left`}
                     >
-                      <h3 className="font-sans font-bold text-lg sm:text-xl text-white tracking-tight">
-                        {exp.title}
-                      </h3>
-                      <p className="text-sm font-medium text-white/65 mt-0.5">
-                        {exp.company}
+                      {/* Title & Company on top */}
+                      <div
+                        className={`flex items-center gap-3 ${
+                          isLeft ? "md:flex-row-reverse" : ""
+                        }`}
+                      >
+                        <div className="w-9 h-9 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0">
+                          <CompanyLogo company={exp.company} className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="font-sans font-bold text-lg sm:text-xl text-white tracking-tight truncate">
+                            {exp.title}
+                          </h3>
+                          <p className="text-sm font-medium text-white/65 truncate">
+                            {exp.company}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Scannable 1-line summary */}
+                      <p className="mt-3 text-xs sm:text-sm text-white/60 line-clamp-1">
+                        {exp.summary}
                       </p>
 
+                      {/* Dates & Active badge below */}
                       <div
                         className={`mt-3.5 flex flex-wrap items-center gap-2 ${
                           isLeft ? "md:justify-end" : "md:justify-start"
@@ -147,16 +220,16 @@ export default function MoreWorkSection() {
                   transition={{ duration: 0.3, delay: idx * 0.04 }}
                   className="relative grid grid-cols-1 md:grid-cols-2 items-center gap-6 md:gap-12 pl-14 md:pl-0"
                 >
-                  {/* Minimal editorial numbered node */}
+                  {/* Company logo node on spine */}
                   <div
                     aria-hidden="true"
-                    className={`absolute left-5 md:left-1/2 top-6 md:top-1/2 -translate-x-1/2 md:-translate-y-1/2 z-10 w-9 h-9 rounded-full bg-[#18181d] border flex items-center justify-center font-mono text-[11px] font-semibold ${
+                    className={`absolute left-5 md:left-1/2 top-6 md:top-1/2 -translate-x-1/2 md:-translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#12131a] border-2 flex items-center justify-center shadow-md ${
                       exp.active
-                        ? "border-[#43d6a0]/70 text-[#43d6a0]"
-                        : "border-white/25 text-white/75"
+                        ? "border-[#43d6a0]/75"
+                        : "border-white/20"
                     }`}
                   >
-                    {indexLabel}
+                    <CompanyLogo company={exp.company} className="w-5 h-5" />
                   </div>
 
                   {isLeft ? (
@@ -199,12 +272,19 @@ export default function MoreWorkSection() {
                     </span>
                   )}
                 </div>
-                <DialogTitle className="font-display text-3xl text-white">
-                  {selectedExp.title}
-                </DialogTitle>
-                <p className="text-sm font-medium text-[#38cdfa]">
-                  {selectedExp.company}
-                </p>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0">
+                    <CompanyLogo company={selectedExp.company} className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <DialogTitle className="font-display text-3xl text-white">
+                      {selectedExp.title}
+                    </DialogTitle>
+                    <p className="text-sm font-medium text-[#38cdfa]">
+                      {selectedExp.company}
+                    </p>
+                  </div>
+                </div>
               </DialogHeader>
 
               <ul className="mt-2 space-y-2.5 text-sm text-white/80 leading-relaxed">
