@@ -14,7 +14,7 @@ export default function EducationSection() {
     >
       <div className="max-w-5xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-70px" }}
           transition={{ duration: 0.45 }}
@@ -32,10 +32,10 @@ export default function EducationSection() {
           {EDUCATION.map((edu, idx) => (
             <motion.div
               key={edu.id}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.35, delay: idx * 0.06 }}
+              transition={{ duration: 0.4, delay: idx * 0.06 }}
               className="flex"
             >
               <Tilt3D

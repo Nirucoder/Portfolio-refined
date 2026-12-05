@@ -103,7 +103,7 @@ export default function MoreWorkSection() {
     >
       <div className="max-w-5xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-70px" }}
           transition={{ duration: 0.45 }}
@@ -221,9 +221,9 @@ export default function MoreWorkSection() {
               return (
                 <motion.div
                   key={`${activeTab}-${exp.id}`}
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: idx * 0.04 }}
+                  transition={{ duration: 0.4, delay: idx * 0.06 }}
                   className="relative grid grid-cols-1 md:grid-cols-2 items-center gap-6 md:gap-12 pl-14 md:pl-0"
                 >
                   {/* Company logo node on spine */}

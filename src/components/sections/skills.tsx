@@ -20,7 +20,7 @@ export default function SkillsSection() {
       <div className="max-w-6xl mx-auto relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-12">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.45 }}
@@ -49,7 +49,7 @@ export default function SkillsSection() {
           {SKILL_GROUPS.map((group, groupIdx) => (
             <motion.div
               key={group.title}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.4, delay: groupIdx * 0.08 }}

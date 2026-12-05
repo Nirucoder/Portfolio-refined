@@ -84,7 +84,7 @@ export default function CodingStatsSection() {
     >
       <div className="max-w-6xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-70px" }}
           transition={{ duration: 0.45 }}
@@ -101,10 +101,10 @@ export default function CodingStatsSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* GitHub Contribution Heatmap */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.4, delay: 0.04 }}
             className="lg:col-span-7 flex"
           >
             <Tilt3D
@@ -216,10 +216,10 @@ export default function CodingStatsSection() {
 
           {/* LeetCode Stats Card */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.4, delay: 0.08 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
             className="lg:col-span-5 flex"
           >
             <Tilt3D
