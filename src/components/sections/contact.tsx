@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "motion/react";
 import { Check, Copy, Send } from "lucide-react";
 import { config } from "@/data/config";
 import ContactForm from "@/components/ContactForm";
@@ -30,7 +31,13 @@ export default function ContactSection() {
       id="contact"
       className="bg-[#303030] py-24 md:py-32 px-5 md:px-10 border-t border-white/5"
     >
-      <div className="max-w-6xl mx-auto flex flex-col justify-between">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-70px" }}
+        transition={{ duration: 0.5 }}
+        className="max-w-6xl mx-auto flex flex-col justify-between"
+      >
         {/* Bold typographic statement matching saarthack/portfolio .page5 */}
         <h2 className="font-sans font-bold text-4xl sm:text-6xl md:text-7xl lg:text-8xl leading-[1.12] tracking-tight text-white">
           you can get in touch
@@ -112,7 +119,7 @@ export default function ContactSection() {
             </DialogContent>
           </Dialog>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

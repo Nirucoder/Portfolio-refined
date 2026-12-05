@@ -102,7 +102,13 @@ export default function MoreWorkSection() {
       className="bg-[#18181d] py-20 md:py-28 px-5 md:px-10 border-t border-white/5 overflow-x-clip"
     >
       <div className="max-w-5xl mx-auto">
-        <div className="mb-12 text-left md:text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-70px" }}
+          transition={{ duration: 0.45 }}
+          className="mb-12 text-left md:text-center"
+        >
           <h2 className="font-sans font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight text-white">
             my <span className="text-[#F6BA53]">experience</span>.
           </h2>
@@ -136,7 +142,7 @@ export default function MoreWorkSection() {
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
         {/* Fast-scanning vertical timeline with company logos & Active badges */}
         <div className="relative">

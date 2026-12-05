@@ -8,20 +8,75 @@ import { config } from "@/data/config";
 import ProfileLinks from "@/components/ui/profile-links";
 
 const NAV_ITEMS = [
-  { label: "Work", href: "/#work" },
-  { label: "Skills", href: "/#skills" },
-  { label: "People", href: "/#people" },
-  { label: "Experience", href: "/#experience" },
-  { label: "Education", href: "/#education" },
-  { label: "Blog", href: "/blogs" },
-  { label: "Contact", href: "/#contact" },
+  { label: "People", href: "/#people", id: "people" },
+  { label: "Skills", href: "/#skills", id: "skills" },
+  { label: "Work", href: "/#work", id: "work" },
+  { label: "Experience", href: "/#experience", id: "experience" },
+  { label: "Education", href: "/#education", id: "education" },
+  { label: "Activity", href: "/#coding", id: "coding" },
+  { label: "Blog", href: "/blogs", id: "blogs" },
+  { label: "Contact", href: "/#contact", id: "contact" },
 ];
 
 export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [arrowRotation, setArrowRotation] = useState(0);
+  const [activeId, setActiveId] = useState<string>("");
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (pathname.startsWith("/blogs")) {
+      setActiveId("blogs");
+      return;
+    }
+
+    const sectionIds = [
+      "home",
+      "people",
+      "skills",
+      "work",
+      "experience",
+      "education",
+      "coding",
+      "contact",
+    ];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id === "home" ? "" : entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-40% 0px -48% 0px", threshold: 0.01 }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    const onScrollBottom = () => {
+      if (window.scrollY < 160) {
+        setActiveId("");
+        return;
+      }
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 48
+      ) {
+        setActiveId("contact");
+      }
+    };
+
+    window.addEventListener("scroll", onScrollBottom, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScrollBottom);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -59,17 +114,25 @@ export default function Header() {
         </Link>
 
         {/* Center nav + rotating circular arrow */}
-        <div className="hidden xl:flex items-center gap-4">
+        <div className="hidden xl:flex items-center gap-3">
           <nav aria-label="Primary" className="flex items-center gap-0.5">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="px-3 py-1.5 rounded-full text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeId === item.id;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-white text-[#111111] font-semibold"
+                      : "text-white/70 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           <button
@@ -118,16 +181,23 @@ export default function Header() {
       {menuOpen && (
         <div className="xl:hidden bg-[#161618]/95 backdrop-blur-lg border-b border-white/10 px-6 py-5 mt-2">
           <nav aria-label="Mobile" className="flex flex-col gap-2">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className="py-2 px-3 rounded-lg text-base font-medium text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeId === item.id;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className={`py-2 px-3 rounded-lg text-base font-medium transition-colors ${
+                    isActive
+                      ? "bg-white text-[#111111] font-semibold"
+                      : "text-white/80 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
           <div className="mt-4 pt-4 border-t border-white/10">
             <ProfileLinks />

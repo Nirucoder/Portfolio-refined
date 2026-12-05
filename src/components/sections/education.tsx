@@ -13,14 +13,20 @@ export default function EducationSection() {
       className="bg-[#222222] py-20 md:py-28 px-5 md:px-10 border-t border-white/5 overflow-x-clip"
     >
       <div className="max-w-5xl mx-auto">
-        <div className="mb-12 text-left md:text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-70px" }}
+          transition={{ duration: 0.45 }}
+          className="mb-12 text-left md:text-center"
+        >
           <h2 className="font-sans font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight text-white">
             my <span className="text-[#38cdfa]">education</span>.
           </h2>
           <p className="text-lg md:text-2xl text-white/65 font-medium mt-2">
             academic background &amp; milestones
           </p>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {EDUCATION.map((edu, idx) => (

@@ -117,7 +117,13 @@ export default function WorkSection() {
       className="bg-[#2c2c30] py-20 md:py-28 px-5 md:px-10 border-t border-white/5 overflow-x-clip"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-70px" }}
+          transition={{ duration: 0.45 }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10"
+        >
           <div>
             <h2 className="font-sans font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight text-white">
               crafted with <span className="text-[#FC626A]">love</span>.
@@ -147,7 +153,7 @@ export default function WorkSection() {
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
         {/* White gallery container with interactive 3D tilt cards */}
         <div className="bg-white rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl">
