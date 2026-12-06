@@ -185,7 +185,7 @@ function ProjectCard({
         {!expanded && (
           <div className="absolute inset-x-0 bottom-0 flex h-[42%] flex-col justify-center gap-2 border-t border-[var(--project-card-border)] bg-[var(--project-card-bg)] px-5 py-4 sm:px-6">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-sans text-[19px] font-semibold leading-tight tracking-[-0.02em] text-[var(--project-card-title)]">
+              <h3 className="font-gilroy text-[19px] font-semibold leading-tight tracking-[-0.02em] text-[var(--project-card-title)]">
                 {project.title}
               </h3>
               <span className="shrink-0 rounded-full border border-[var(--project-card-border)] px-2 py-1 text-[10px] font-mono uppercase tracking-[0.12em] text-[var(--project-card-muted)]">
@@ -205,10 +205,10 @@ function ProjectCard({
           initial={reducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: reducedMotion ? 0 : 0.18 }}
-          className="flex min-w-0 flex-1 flex-col gap-3 bg-[var(--project-panel)] p-5 font-sans text-[var(--project-panel-text)] sm:p-6"
+          className="flex min-w-0 flex-1 flex-col gap-3 bg-[var(--project-panel)] p-5 font-gilroy text-[var(--project-panel-text)] sm:p-6"
         >
           <div className="flex shrink-0 items-center justify-between gap-3">
-            <h3 className="min-w-0 truncate font-sans text-xl font-semibold tracking-tight">
+            <h3 className="min-w-0 truncate font-gilroy text-xl font-semibold tracking-tight">
               {project.title}
             </h3>
             <span className="shrink-0 text-xs font-mono uppercase tracking-wider text-[var(--project-panel-description)]">
@@ -462,7 +462,7 @@ export default function WorkSection() {
   return (
     <section
       id="work"
-      className="bg-[var(--project-section-bg)] py-20 md:py-28 px-5 md:px-10 border-t border-black/5 overflow-x-clip"
+      className="bg-[var(--project-section-bg)] py-20 md:py-28 px-5 md:px-10 border-t border-black/5 overflow-x-clip font-gilroy"
     >
       <div className="max-w-6xl mx-auto">
         <motion.div
@@ -473,7 +473,7 @@ export default function WorkSection() {
           className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10"
         >
           <div>
-            <h2 className="font-sans font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight text-[var(--project-section-title)]">
+            <h2 className="font-gilroy font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight text-[var(--project-section-title)]">
               crafted with <span className="text-[var(--project-section-accent)]">love</span>.
             </h2>
             <p className="text-lg md:text-2xl text-[var(--project-section-muted)] font-medium mt-2">

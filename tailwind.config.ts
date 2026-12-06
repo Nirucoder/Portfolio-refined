@@ -25,6 +25,7 @@ const config = {
       fontFamily: {
         sans: ["Bahnschrift", "Segoe UI", "Arial", "sans-serif"],
         display: ["Georgia", "Times New Roman", "serif"],
+        gilroy: ["Gilroy", "system-ui", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       colors: {
