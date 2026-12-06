@@ -123,10 +123,10 @@ export default function HeroSection() {
               className="relative z-10 w-full max-w-[350px] h-[420px] sm:h-[440px] rounded-3xl overflow-hidden border border-white/20 bg-[#18181b] shadow-[0_24px_70px_rgba(56,205,250,0.18)] cursor-pointer"
             >
               <Image
-                src="/assets/nirattay-portrait.jpg"
+                src="/assets/nirattay-portrait-hero.jpg"
                 alt={config.author}
-                width={720}
-                height={900}
+                width={1200}
+                height={1500}
                 priority
                 className="w-full h-full object-cover object-top"
               />
