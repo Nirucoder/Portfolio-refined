@@ -7,7 +7,7 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from "react";
 import Image from "next/image";
-import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, BookOpen, Code2, Github } from "lucide-react";
 import type { IconType } from "react-icons";
 import { RiNextjsFill, RiNodejsFill, RiReactjsFill } from "react-icons/ri";
@@ -128,20 +128,17 @@ function ProjectCard({
   const detailsId = `project-details-${project.id}`;
   const cardTransition = {
     opacity: {
-      duration: reducedMotion ? 0 : 0.4,
-      delay: reducedMotion ? 0 : index * 0.06,
+      duration: reducedMotion ? 0 : 0.32,
+      delay: reducedMotion ? 0 : index * 0.04,
     },
     y: {
-      duration: reducedMotion ? 0 : 0.4,
-      delay: reducedMotion ? 0 : index * 0.06,
+      duration: reducedMotion ? 0 : 0.32,
+      delay: reducedMotion ? 0 : index * 0.04,
     },
-    layout: { duration: reducedMotion ? 0 : 0.35, ease: "easeOut" as const },
   };
 
   return (
     <motion.article
-      layout={!reducedMotion}
-      layoutId={`project-card-${project.id}`}
       initial={reducedMotion ? false : { opacity: 0, y: 24 }}
       whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
@@ -153,14 +150,13 @@ function ProjectCard({
       onFocusCapture={() => onFocus(project.id)}
       onBlurCapture={(event) => onBlur(project.id, event)}
       onClick={(event) => onClick(project.id, event)}
-      className={`project-card relative w-full overflow-hidden rounded-[8px] border border-[var(--project-card-border)] bg-[var(--project-card-bg)] shadow-[0_10px_30px_rgba(0,0,0,0.12)] ${
+      className={`project-card relative w-full isolate overflow-hidden rounded-[14px] border border-[var(--project-card-border)] bg-[var(--project-card-bg)] ring-1 ring-inset ring-white/[0.035] shadow-[0_12px_32px_rgba(5,10,8,0.12),0_2px_8px_rgba(5,10,8,0.08)] transition-[border-color,box-shadow] duration-300 hover:border-[var(--project-section-accent)]/60 hover:shadow-[0_18px_44px_rgba(5,10,8,0.18),0_3px_10px_rgba(5,10,8,0.10)] ${
         expanded
           ? "flex min-h-[520px] flex-col md:min-h-[440px] md:flex-row"
-          : "h-[420px]"
+          : "h-[400px]"
       } ${className}`}
     >
       <motion.button
-        layout={!reducedMotion}
         type="button"
         aria-label={`${expanded ? "Collapse" : "Expand"} ${project.title} project details`}
         aria-expanded={expanded}
@@ -181,17 +177,18 @@ function ProjectCard({
             alt={`${project.title} project preview`}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover object-left"
+            className="object-cover object-left transition-[filter] duration-500"
           />
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/20 to-transparent" />
         </div>
 
         {!expanded && (
-          <div className="absolute inset-x-0 bottom-0 flex h-[42%] flex-col justify-center gap-2 border-t border-[var(--project-card-border)] bg-[var(--project-card-bg)] px-5 py-4">
+          <div className="absolute inset-x-0 bottom-0 flex h-[42%] flex-col justify-center gap-2 border-t border-[var(--project-card-border)] bg-[var(--project-card-bg)] px-5 py-4 sm:px-6">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-sans text-xl font-semibold tracking-tight text-[var(--project-card-title)]">
+              <h3 className="font-sans text-[19px] font-semibold leading-tight tracking-[-0.02em] text-[var(--project-card-title)]">
                 {project.title}
               </h3>
-              <span className="shrink-0 text-[11px] font-mono uppercase tracking-wider text-[var(--project-card-muted)]">
+              <span className="shrink-0 rounded-full border border-[var(--project-card-border)] px-2 py-1 text-[10px] font-mono uppercase tracking-[0.12em] text-[var(--project-card-muted)]">
                 {project.year}
               </span>
             </div>
@@ -204,8 +201,10 @@ function ProjectCard({
 
       {expanded && (
         <motion.div
-          layout={!reducedMotion}
           id={detailsId}
+          initial={reducedMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reducedMotion ? 0 : 0.18 }}
           className="flex min-w-0 flex-1 flex-col gap-3 bg-[var(--project-panel)] p-5 font-sans text-[var(--project-panel-text)] sm:p-6"
         >
           <div className="flex shrink-0 items-center justify-between gap-3">
@@ -508,8 +507,7 @@ export default function WorkSection() {
           </div>
         </motion.div>
 
-        <div className="rounded-xl bg-[var(--project-grid-bg)] p-4 shadow-[0_14px_36px_rgba(12,18,12,0.12)] sm:p-6 md:p-8">
-          <LayoutGroup id="work-projects">
+        <div className="rounded-[18px] border border-black/[0.06] bg-[var(--project-grid-bg)] p-4 shadow-[0_18px_50px_rgba(12,18,12,0.10),inset_0_1px_0_rgba(255,255,255,0.06)] sm:p-6 md:p-8">
             <div
               ref={gridRef}
               className="space-y-6"
@@ -518,31 +516,12 @@ export default function WorkSection() {
               onPointerLeave={handleGridPointerLeave}
             >
               {projectRows.map((row, rowIndex) => {
-                const activeProject = row.find(
-                  (project) => project.id === activeProjectId
-                );
-                const orderedProjects = activeProject
-                  ? [
-                      activeProject,
-                      ...row.filter(
-                        (project) => project.id !== activeProject.id
-                      ),
-                    ]
-                  : row;
-
                 return (
-                  <motion.div
-                    layout={!reducedMotion}
+                  <div
                     key={row[0].id}
                     className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-                    transition={{
-                      layout: {
-                        duration: reducedMotion ? 0 : 0.35,
-                        ease: "easeOut",
-                      },
-                    }}
                   >
-                    {orderedProjects.map((project, index) => {
+                    {row.map((project, index) => {
                       const expanded = project.id === activeProjectId;
                       return (
                         <ProjectCard
@@ -560,11 +539,10 @@ export default function WorkSection() {
                         />
                       );
                     })}
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
-          </LayoutGroup>
         </div>
       </div>
     </section>

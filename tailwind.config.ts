@@ -23,8 +23,8 @@ const config = {
     },
     extend: {
       fontFamily: {
-        sans: ["Gilroy", "system-ui", "sans-serif"],
-        display: ["Moranga", "Georgia", "serif"],
+        sans: ["Bahnschrift", "Segoe UI", "Arial", "sans-serif"],
+        display: ["Georgia", "Times New Roman", "serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       colors: {

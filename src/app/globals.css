@@ -88,6 +88,13 @@ body {
   overflow-x: clip;
   min-height: 100%;
   height: auto;
+  text-rendering: optimizeLegibility;
+}
+
+.project-card,
+.project-card * {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
