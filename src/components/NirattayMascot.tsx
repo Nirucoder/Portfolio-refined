@@ -81,7 +81,9 @@ export default function NirattayMascot() {
     let swapTimer: number | null = null;
     let thoughtIndex = 0;
     let lastThought = "";
+    let lastSpokenSection: ThoughtSection | null = null;
     let thoughtsShown = 0;
+    let sectionFrame: number | null = null;
 
     const changePose = (next: MascotPose) => {
       poseRef.current = next;
@@ -126,6 +128,22 @@ export default function NirattayMascot() {
       if (!available.length) return null;
       lastThought = available[Math.floor(Math.random() * available.length)];
       return lastThought;
+    };
+
+    const speakForSection = () => {
+      const section = activeSection();
+      if (section === lastSpokenSection) return;
+      lastSpokenSection = section;
+      const options = NIRATTAY_MASCOT_CONFIG.thoughts.sections[section];
+      const available = options.filter((line) => line !== lastThought);
+      const next =
+        available[Math.floor(Math.random() * available.length)] ?? options[0];
+      thoughtIndex = NIRATTAY_MASCOT_CONFIG.thoughts.introduction.length;
+      lastThought = next;
+      thoughtRef.current = next;
+      clearThoughtCycle();
+      setThought(next);
+      window.requestAnimationFrame(() => setBubbleVisible(true));
     };
 
     const startThoughts = () => {
@@ -236,6 +254,11 @@ export default function NirattayMascot() {
 
     const handleScroll = () => {
       handleActivity();
+      if (sectionFrame !== null) return;
+      sectionFrame = window.requestAnimationFrame(() => {
+        sectionFrame = null;
+        speakForSection();
+      });
     };
 
     const actor = actorRef.current;
@@ -307,6 +330,7 @@ export default function NirattayMascot() {
     };
 
     setReducedMotion(motionQuery.matches);
+    lastSpokenSection = activeSection();
     if (motionQuery.matches) {
       scheduleRest(NIRATTAY_MASCOT_CONFIG.timing.sitAfterIdle);
     } else {
@@ -332,6 +356,9 @@ export default function NirattayMascot() {
     return () => {
       clearRestTimers();
       clearThoughtCycle();
+      if (sectionFrame !== null) {
+        window.cancelAnimationFrame(sectionFrame);
+      }
       window.removeEventListener("pointermove", handleActivity);
       window.removeEventListener("pointerdown", handleActivity);
       window.removeEventListener("keydown", handleActivity);
@@ -419,6 +446,7 @@ export default function NirattayMascot() {
             <path
               d="M75 26C61 7 34 11 31 34 8 34 1 61 19 75 4 95 17 119 42 118 42 142 69 151 88 136 104 157 133 155 145 135 166 152 195 144 202 121 229 129 250 111 241 88 263 76 260 48 238 41 240 17 211 7 192 22 175 2 146 5 138 26 122 8 92 8 75 26Z"
               fill="var(--mascot-cloud-bg)"
+              fillOpacity="0.62"
               stroke="var(--mascot-cloud-border)"
               strokeWidth="1.5"
             />
@@ -427,6 +455,7 @@ export default function NirattayMascot() {
               cy="151"
               r="5"
               fill="var(--mascot-cloud-bg)"
+              fillOpacity="0.62"
               stroke="var(--mascot-cloud-border)"
               strokeWidth="1.5"
             />
@@ -435,6 +464,7 @@ export default function NirattayMascot() {
               cy="166"
               r="2.5"
               fill="var(--mascot-cloud-bg)"
+              fillOpacity="0.62"
               stroke="var(--mascot-cloud-border)"
               strokeWidth="1.5"
             />
