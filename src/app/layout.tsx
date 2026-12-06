@@ -6,7 +6,7 @@ import Header from "@/components/header/header";
 import Footer from "@/components/footer/footer";
 import Script from "next/script";
 import { Providers } from "@/components/providers";
-import FloatingMascot3D from "@/components/ui/floating-mascot-3d";
+import NirattayMascot from "@/components/NirattayMascot";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 export const metadata: Metadata = {
@@ -57,7 +57,7 @@ export default function RootLayout({
           <Header />
           {children}
           <Footer />
-          <FloatingMascot3D />
+          <NirattayMascot />
         </Providers>
         {process.env.UMAMI_DOMAIN && (
           <Script
