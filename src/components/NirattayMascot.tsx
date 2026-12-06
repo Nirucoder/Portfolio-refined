@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-type MascotPhase = "HOME" | "RUN" | "FLOAT" | "CHAIR" | "SIT" | "THINK";
+type MascotPose = "idle" | "float" | "sit";
 type ThoughtSection =
   | "work"
   | "skills"
@@ -16,11 +16,8 @@ type ThoughtSection =
 export const NIRATTAY_MASCOT_CONFIG = {
   sprites: {
     idle: "/mascot/idle-front.png",
-    runA: "/mascot/run-right-a.png",
-    runB: "/mascot/run-right-b.png",
     float: "/mascot/float-front.png",
     sit: "/mascot/sit-front.png",
-    chair: "/mascot/chair-only.png",
   },
   thoughts: {
     introduction: [
@@ -46,15 +43,11 @@ export const NIRATTAY_MASCOT_CONFIG = {
     } satisfies Record<ThoughtSection, string[]>,
   },
   timing: {
-    runSpeed: 380,
-    frameDuration: 140,
-    arrivalDistance: 8,
-    floatDuration: 1600,
-    chairDuration: 450,
-    standDuration: 300,
+    sitAfterIdle: 1500,
+    floatDuration: 700,
     thoughtDelay: 600,
     thoughtInterval: 5000,
-    touchIdleDelay: 1800,
+    touchIdle: 1800,
   },
 } as const;
 
@@ -67,210 +60,91 @@ const SECTION_IDS: ThoughtSection[] = [
   "contact",
 ];
 
-function MascotSprite({
-  src,
-  visible,
-  className = "",
-  onLoad,
-}: {
-  src: string;
-  visible: boolean;
-  className?: string;
-  onLoad: () => void;
-}) {
-  return (
-    <Image
-      src={src}
-      alt=""
-      aria-hidden="true"
-      fill
-      sizes="(max-width: 640px) 88px, 120px"
-      priority
-      unoptimized
-      draggable={false}
-      className={`nirattay-mascot__sprite ${className}`}
-      style={{ opacity: visible ? 1 : 0 }}
-      onLoad={onLoad}
-      onError={(event) => {
-        event.currentTarget.style.visibility = "hidden";
-      }}
-    />
-  );
-}
-
 export default function NirattayMascot() {
   const actorRef = useRef<HTMLDivElement>(null);
-  const phaseRef = useRef<MascotPhase>("HOME");
-  const bubbleVisibleRef = useRef(false);
-  const touchModeRef = useRef(false);
-  const reducedMotionRef = useRef(false);
-  const thoughtTextRef = useRef("");
-  const loadedSpritesRef = useRef(new Set<string>());
-  const [phase, setPhase] = useState<MascotPhase>("HOME");
-  const [runFrame, setRunFrame] = useState(0);
-  const [sitting, setSitting] = useState(false);
-  const [chairVisible, setChairVisible] = useState(false);
+  const [pose, setPose] = useState<MascotPose>("idle");
+  const [thought, setThought] = useState("");
   const [bubbleVisible, setBubbleVisible] = useState(false);
-  const [thoughtText, setThoughtText] = useState("");
   const [ready, setReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-
-  const markSpriteLoaded = (src: string) => {
-    loadedSpritesRef.current.add(src);
-    if (loadedSpritesRef.current.size === 6) setReady(true);
-  };
+  const poseRef = useRef<MascotPose>("idle");
+  const thoughtRef = useRef("");
+  const loadedSpritesRef = useRef(new Set<string>());
+  const draggingRef = useRef(false);
 
   useEffect(() => {
-    const actor = actorRef.current;
-    if (!actor) return;
-
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const touchQuery = window.matchMedia("(hover: none), (pointer: coarse)");
-    let x = 0;
-    let y = 0;
-    let targetX = 0;
-    let targetY = 0;
-    let direction = 1;
-    let lastFrameTime = 0;
-    let lastRunFrame = -1;
-    let animationFrame: number | null = null;
-    let phaseTimer: number | null = null;
+    let idleTimer: number | null = null;
+    let floatTimer: number | null = null;
     let thoughtTimer: number | null = null;
     let swapTimer: number | null = null;
-    let touchTimer: number | null = null;
-    let standTimer: number | null = null;
-    let chairIsVisible = false;
-    let isSitting = false;
-    let introductionIndex = 0;
+    let thoughtIndex = 0;
     let lastThought = "";
+    let thoughtsShown = 0;
+
+    const changePose = (next: MascotPose) => {
+      poseRef.current = next;
+      setPose(next);
+    };
 
     const clearTimer = (timer: number | null) => {
       if (timer !== null) window.clearTimeout(timer);
     };
 
-    const clearPhaseTimer = () => {
-      clearTimer(phaseTimer);
-      phaseTimer = null;
-    };
-
-    const clearThoughtTimers = () => {
+    const clearThoughtCycle = () => {
       clearTimer(thoughtTimer);
       clearTimer(swapTimer);
       thoughtTimer = null;
       swapTimer = null;
+      thoughtsShown = 0;
     };
 
-    const clearTouchTimer = () => {
-      clearTimer(touchTimer);
-      touchTimer = null;
-    };
-
-    const setCurrentPhase = (next: MascotPhase) => {
-      if (phaseRef.current === next) return;
-      phaseRef.current = next;
-      setPhase(next);
-    };
-
-    const setBubble = (visible: boolean) => {
-      if (bubbleVisibleRef.current === visible) return;
-      bubbleVisibleRef.current = visible;
-      setBubbleVisible(visible);
-    };
-
-    const setChair = (visible: boolean) => {
-      chairIsVisible = visible;
-      setChairVisible(visible);
-    };
-
-    const setSeated = (seated: boolean) => {
-      isSitting = seated;
-      setSitting(seated);
-    };
-
-    const stopAnimation = () => {
-      if (animationFrame !== null) {
-        window.cancelAnimationFrame(animationFrame);
-        animationFrame = null;
-      }
-      lastFrameTime = 0;
-    };
-
-    const writePosition = (
-      bob = 0,
-      lean = 0,
-      flip = direction < 0
-    ) => {
-      actor.style.transform = `translate3d(${x}px, ${y + bob}px, 0) scaleX(${
-        flip ? -1 : 1
-      }) rotate(${lean}deg)`;
-    };
-
-    const placeAtHome = () => {
-      const width = actor.offsetWidth || 120;
-      const height = actor.offsetHeight || 150;
-      x = Math.max(4, window.innerWidth - width - 18);
-      y = Math.max(4, window.innerHeight - height);
-      direction = 1;
-      writePosition();
-    };
-
-    const currentSection = (): ThoughtSection => {
-      const element = document.elementFromPoint(
-        window.innerWidth / 2,
-        window.innerHeight / 2
+    const activeSection = (): ThoughtSection => {
+      const middle = window.innerHeight / 2;
+      const section = SECTION_IDS.map((id) => document.getElementById(id)).find(
+        (element) => {
+          if (!element) return false;
+          const bounds = element.getBoundingClientRect();
+          return bounds.top <= middle && bounds.bottom >= middle;
+        }
       );
-      const section = element?.closest<HTMLElement>(
-        SECTION_IDS.map((id) => `#${id}`).join(",")
-      );
-      const id = section?.id as ThoughtSection | undefined;
-      return id && SECTION_IDS.includes(id) ? id : "hero";
+      return (section?.id as ThoughtSection | undefined) ?? "hero";
     };
 
-    const nextThought = (): string | null => {
+    const getNextThought = (): string | null => {
       const introduction = NIRATTAY_MASCOT_CONFIG.thoughts.introduction;
-      let candidate: string;
-
-      if (introductionIndex < introduction.length) {
-        candidate = introduction[introductionIndex];
-        introductionIndex += 1;
-      } else {
-        const options =
-          NIRATTAY_MASCOT_CONFIG.thoughts.sections[currentSection()];
-        const available =
-          options.filter((thought) => thought !== lastThought);
-        if (available.length === 0) return null;
-        candidate = available[Math.floor(Math.random() * available.length)];
+      if (thoughtIndex < introduction.length) {
+        lastThought = introduction[thoughtIndex];
+        thoughtIndex += 1;
+        return lastThought;
       }
 
-      lastThought = candidate;
-      return candidate;
+      const options =
+        NIRATTAY_MASCOT_CONFIG.thoughts.sections[activeSection()];
+      const available = options.filter((line) => line !== lastThought);
+      if (!available.length) return null;
+      lastThought = available[Math.floor(Math.random() * available.length)];
+      return lastThought;
     };
 
-    const startThoughtCycle = () => {
-      if (
-        phaseRef.current !== "SIT" &&
-        phaseRef.current !== "THINK"
-      ) {
-        return;
-      }
-
-      setCurrentPhase("THINK");
-      let thoughtsShown = 0;
-
+    const startThoughts = () => {
+      if (poseRef.current !== "sit") return;
       const showNext = () => {
-        if (thoughtsShown >= 3 || phaseRef.current !== "THINK") return;
-        const next = nextThought();
+        if (poseRef.current !== "sit" || thoughtsShown >= 3) return;
+        const next = getNextThought();
         if (!next) return;
         thoughtsShown += 1;
-        const delay = thoughtTextRef.current ? 180 : 0;
-        setBubble(false);
+        setBubbleVisible(false);
         clearTimer(swapTimer);
-        swapTimer = window.setTimeout(() => {
-          thoughtTextRef.current = next;
-          setThoughtText(next);
-          window.requestAnimationFrame(() => setBubble(true));
-        }, delay);
-
+        swapTimer = window.setTimeout(
+          () => {
+            thoughtRef.current = next;
+            setThought(next);
+            window.requestAnimationFrame(() => setBubbleVisible(true));
+          },
+          thoughtRef.current ? 180 : 0
+        );
         if (thoughtsShown < 3) {
           thoughtTimer = window.setTimeout(
             showNext,
@@ -278,309 +152,204 @@ export default function NirattayMascot() {
           );
         }
       };
-
       showNext();
     };
 
-    const sitAndThink = () => {
-      setCurrentPhase("SIT");
-      setSeated(true);
-      setChair(false);
-      clearPhaseTimer();
-      phaseTimer = window.setTimeout(
-        startThoughtCycle,
+    const sitAndSpeak = () => {
+      changePose("sit");
+      clearTimer(thoughtTimer);
+      thoughtTimer = window.setTimeout(
+        startThoughts,
         NIRATTAY_MASCOT_CONFIG.timing.thoughtDelay
       );
     };
 
-    const startChair = () => {
-      setCurrentPhase("CHAIR");
-      setChair(true);
-      clearPhaseTimer();
-      phaseTimer = window.setTimeout(
-        sitAndThink,
-        NIRATTAY_MASCOT_CONFIG.timing.chairDuration
-      );
+    const clearRestTimers = () => {
+      clearTimer(idleTimer);
+      clearTimer(floatTimer);
+      idleTimer = null;
+      floatTimer = null;
     };
 
-    const startFloat = () => {
-      if (reducedMotionRef.current) {
-        setChair(true);
-        sitAndThink();
+    const resetToIdle = () => {
+      clearRestTimers();
+      clearThoughtCycle();
+      setBubbleVisible(false);
+      changePose("idle");
+    };
+
+    const scheduleRest = (delay: number) => {
+      clearRestTimers();
+      if (motionQuery.matches) {
+        idleTimer = window.setTimeout(sitAndSpeak, delay);
         return;
       }
-      setCurrentPhase("FLOAT");
-      clearPhaseTimer();
-      phaseTimer = window.setTimeout(
-        startChair,
+
+      const floatDuration = Math.min(
+        delay,
         NIRATTAY_MASCOT_CONFIG.timing.floatDuration
       );
-    };
-
-    const chooseTarget = (pointerX: number, pointerY: number) => {
-      const width = actor.offsetWidth || 120;
-      const height = actor.offsetHeight || 150;
-      const targetOnRight = pointerX < width + 90;
-      targetX = targetOnRight
-        ? pointerX + 70 - width / 2
-        : pointerX - 70 - width / 2;
-      targetY = pointerY + 40 - height;
-      targetX = Math.max(4, Math.min(window.innerWidth - width - 4, targetX));
-      targetY = Math.max(4, Math.min(window.innerHeight - height - 4, targetY));
-    };
-
-    const animateRun = (time: number) => {
-      animationFrame = null;
-      if (
-        document.hidden ||
-        phaseRef.current !== "RUN" ||
-        reducedMotionRef.current
-      ) {
-        return;
-      }
-
-      const delta = lastFrameTime
-        ? Math.min((time - lastFrameTime) / 1000, 0.05)
-        : 0;
-      lastFrameTime = time;
-
-      const dx = targetX - x;
-      const dy = targetY - y;
-      const distance = Math.hypot(dx, dy);
-      if (distance <= NIRATTAY_MASCOT_CONFIG.timing.arrivalDistance) {
-        x = targetX;
-        y = targetY;
-        writePosition();
-        startFloat();
-        return;
-      }
-
-      direction = dx < 0 ? -1 : 1;
-      const easedSpeed = Math.max(
-        105,
-        NIRATTAY_MASCOT_CONFIG.timing.runSpeed *
-          Math.min(1, distance / 150)
-      );
-      const step = Math.min(distance, easedSpeed * delta);
-      x += (dx / distance) * step;
-      y += (dy / distance) * step;
-      const bob = Math.sin(time / 95) * 3.5;
-      writePosition(bob, direction * 4, direction < 0);
-
-      const frame =
-        Math.floor(time / NIRATTAY_MASCOT_CONFIG.timing.frameDuration) % 2;
-      if (frame !== lastRunFrame) {
-        lastRunFrame = frame;
-        setRunFrame(frame);
-      }
-
-      animationFrame = window.requestAnimationFrame(animateRun);
-    };
-
-    const startRunLoop = () => {
-      if (animationFrame !== null || document.hidden) return;
-      lastFrameTime = 0;
-      animationFrame = window.requestAnimationFrame(animateRun);
-    };
-
-    const resetToStanding = (scheduleTouchRest: boolean) => {
-      stopAnimation();
-      clearPhaseTimer();
-      clearThoughtTimers();
-      clearTouchTimer();
-      clearTimer(standTimer);
-      standTimer = null;
-      setBubble(false);
-
-      if (reducedMotionRef.current) {
-        placeAtHome();
-        setChair(true);
-        setSeated(true);
-        setCurrentPhase("SIT");
-        phaseTimer = window.setTimeout(
-          startThoughtCycle,
-          NIRATTAY_MASCOT_CONFIG.timing.thoughtDelay
+      idleTimer = window.setTimeout(() => {
+        changePose("float");
+        floatTimer = window.setTimeout(
+          sitAndSpeak,
+          delay - floatDuration
         );
-        return;
-      }
-
-      setChair(false);
-      setSeated(false);
-      setCurrentPhase("HOME");
-      placeAtHome();
-      if (scheduleTouchRest && touchModeRef.current) {
-        touchTimer = window.setTimeout(
-          startFloat,
-          NIRATTAY_MASCOT_CONFIG.timing.touchIdleDelay
-        );
-      }
+      }, delay - floatDuration);
     };
 
-    const isInteractiveTarget = (target: EventTarget | null) =>
-      target instanceof Element &&
-      Boolean(
-        target.closest(
-          '[data-project-card],a,button,[role="button"],input,textarea,select,[tabindex]:not([tabindex="-1"])'
-        )
-      );
-
-    const handlePointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || touchModeRef.current) return;
-
-      if (isInteractiveTarget(event.target)) {
-        setBubble(false);
-        clearThoughtTimers();
-        clearPhaseTimer();
-        if (phaseRef.current === "RUN" || phaseRef.current === "FLOAT") {
-          stopAnimation();
-          setSeated(false);
-          setCurrentPhase("HOME");
-          setRunFrame(0);
-        }
-        return;
-      }
-
-      clearTouchTimer();
-      clearThoughtTimers();
-      clearPhaseTimer();
-      setBubble(false);
-      chooseTarget(event.clientX, event.clientY);
-
-      if (reducedMotionRef.current) {
-        stopAnimation();
-        placeAtHome();
-        setChair(true);
-        setSeated(true);
-        setCurrentPhase("SIT");
-        phaseTimer = window.setTimeout(
-          startThoughtCycle,
-          NIRATTAY_MASCOT_CONFIG.timing.thoughtDelay
-        );
-        return;
-      }
-
-      const wasSeated = chairIsVisible || isSitting;
-      if (phaseRef.current !== "RUN") {
-        setCurrentPhase("RUN");
-        setRunFrame(0);
-        lastRunFrame = -1;
-      }
-
-      if (wasSeated) {
-        setChair(true);
-        setSeated(false);
-        if (standTimer === null) {
-          standTimer = window.setTimeout(() => {
-            standTimer = null;
-            setChair(false);
-            startRunLoop();
-          }, NIRATTAY_MASCOT_CONFIG.timing.standDuration);
-        }
-      } else if (standTimer === null) {
-        startRunLoop();
-      }
-    };
-
-    const scheduleTouchRest = () => {
-      clearTouchTimer();
-      if (!touchModeRef.current || reducedMotionRef.current) return;
-      touchTimer = window.setTimeout(
-        startFloat,
-        NIRATTAY_MASCOT_CONFIG.timing.touchIdleDelay
+    const handleActivity = () => {
+      if (draggingRef.current) return;
+      resetToIdle();
+      scheduleRest(
+        touchQuery.matches
+          ? NIRATTAY_MASCOT_CONFIG.timing.touchIdle
+          : NIRATTAY_MASCOT_CONFIG.timing.sitAfterIdle
       );
     };
 
-    const handleTouchReset = () => {
-      if (!touchModeRef.current) return;
-      resetToStanding(true);
+    const handleMotionChange = () => {
+      setReducedMotion(motionQuery.matches);
+      if (motionQuery.matches) {
+        clearRestTimers();
+        clearThoughtCycle();
+        setBubbleVisible(false);
+        sitAndSpeak();
+      } else {
+        resetToIdle();
+        scheduleRest(touchQuery.matches ? 1800 : 1500);
+      }
+    };
+
+    const handleTouchChange = () => {
+      handleActivity();
     };
 
     const handleVisibility = () => {
       if (document.hidden) {
-        stopAnimation();
-      } else if (phaseRef.current === "RUN") {
-        startRunLoop();
-      }
-    };
-
-    const handleResize = () => {
-      if (phaseRef.current === "HOME" || touchModeRef.current) {
-        placeAtHome();
+        clearRestTimers();
+        clearThoughtCycle();
       } else {
-        const width = actor.offsetWidth || 120;
-        const height = actor.offsetHeight || 150;
-        x = Math.min(x, window.innerWidth - width - 4);
-        y = Math.min(y, window.innerHeight - height - 4);
-        targetX = Math.min(targetX, window.innerWidth - width - 4);
-        targetY = Math.min(targetY, window.innerHeight - height - 4);
-        writePosition();
+        handleActivity();
       }
     };
 
-    const handleMotionChange = () => {
-      reducedMotionRef.current = motionQuery.matches;
-      setReducedMotion(motionQuery.matches);
-      if (motionQuery.matches) {
-        resetToStanding(false);
-      } else if (phaseRef.current === "SIT" || phaseRef.current === "THINK") {
-        resetToStanding(touchModeRef.current);
-      }
+    const handleScroll = () => {
+      handleActivity();
     };
 
-    const handleTouchModeChange = () => {
-      touchModeRef.current = touchQuery.matches;
-      if (touchModeRef.current) {
-        resetToStanding(true);
-      } else {
-        clearTouchTimer();
-        resetToStanding(false);
-      }
+    const actor = actorRef.current;
+    if (!actor) return;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let actorStartX = 0;
+    let actorStartY = 0;
+    let activePointerId: number | null = null;
+
+    const handleDragStart = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      draggingRef.current = true;
+      activePointerId = event.pointerId;
+      actor.setPointerCapture(event.pointerId);
+      const bounds = actor.getBoundingClientRect();
+      dragStartX = event.clientX;
+      dragStartY = event.clientY;
+      actorStartX = bounds.left;
+      actorStartY = bounds.top;
+      actor.style.left = `${bounds.left}px`;
+      actor.style.top = `${bounds.top}px`;
+      actor.style.right = "auto";
+      actor.style.bottom = "auto";
+      actor.style.transition = "none";
+      resetToIdle();
     };
 
-    reducedMotionRef.current = motionQuery.matches;
-    touchModeRef.current = touchQuery.matches;
-    setReducedMotion(motionQuery.matches);
-    placeAtHome();
-
-    if (motionQuery.matches) {
-      setChair(true);
-      setSeated(true);
-      setCurrentPhase("SIT");
-      phaseTimer = window.setTimeout(
-        startThoughtCycle,
-        NIRATTAY_MASCOT_CONFIG.timing.thoughtDelay
+    const handleDragMove = (event: PointerEvent) => {
+      if (!draggingRef.current || event.pointerId !== activePointerId) return;
+      const maxX = window.innerWidth - actor.offsetWidth;
+      const maxY = window.innerHeight - actor.offsetHeight;
+      const nextX = Math.max(
+        0,
+        Math.min(maxX, actorStartX + event.clientX - dragStartX)
       );
+      const nextY = Math.max(
+        0,
+        Math.min(maxY, actorStartY + event.clientY - dragStartY)
+      );
+      actor.style.left = `${nextX}px`;
+      actor.style.top = `${nextY}px`;
+    };
+
+    const handleDragEnd = (event: PointerEvent) => {
+      if (!draggingRef.current || event.pointerId !== activePointerId) return;
+      draggingRef.current = false;
+      activePointerId = null;
+      if (actor.hasPointerCapture(event.pointerId)) {
+        actor.releasePointerCapture(event.pointerId);
+      }
+
+      const bounds = actor.getBoundingClientRect();
+      const onLeft = bounds.left + bounds.width / 2 < window.innerWidth / 2;
+      const onTop = bounds.top + bounds.height / 2 < window.innerHeight / 2;
+      actor.dataset.corner = `${onTop ? "top" : "bottom"}-${
+        onLeft ? "left" : "right"
+      }`;
+      actor.style.left = onLeft ? "16px" : "auto";
+      actor.style.right = onLeft ? "auto" : "16px";
+      actor.style.top = onTop ? "16px" : "auto";
+      actor.style.bottom = onTop ? "auto" : "0px";
+      actor.style.transition = "left 180ms ease, right 180ms ease, top 180ms ease, bottom 180ms ease";
+      scheduleRest(
+        touchQuery.matches
+          ? NIRATTAY_MASCOT_CONFIG.timing.touchIdle
+          : NIRATTAY_MASCOT_CONFIG.timing.sitAfterIdle
+      );
+    };
+
+    setReducedMotion(motionQuery.matches);
+    if (motionQuery.matches) {
+      scheduleRest(NIRATTAY_MASCOT_CONFIG.timing.sitAfterIdle);
     } else {
-      scheduleTouchRest();
+      scheduleRest(
+        touchQuery.matches
+          ? NIRATTAY_MASCOT_CONFIG.timing.touchIdle
+          : NIRATTAY_MASCOT_CONFIG.timing.sitAfterIdle
+      );
     }
 
-    window.addEventListener("pointermove", handlePointerMove, {
-      passive: true,
-    });
-    window.addEventListener("pointerdown", handleTouchReset, {
-      passive: true,
-    });
-    window.addEventListener("scroll", handleTouchReset, { passive: true });
-    window.addEventListener("resize", handleResize, { passive: true });
+    window.addEventListener("pointermove", handleActivity, { passive: true });
+    window.addEventListener("pointerdown", handleActivity, { passive: true });
+    window.addEventListener("keydown", handleActivity, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
     document.addEventListener("visibilitychange", handleVisibility);
     motionQuery.addEventListener("change", handleMotionChange);
-    touchQuery.addEventListener("change", handleTouchModeChange);
+    touchQuery.addEventListener("change", handleTouchChange);
+    actor.addEventListener("pointerdown", handleDragStart);
+    actor.addEventListener("pointermove", handleDragMove);
+    actor.addEventListener("pointerup", handleDragEnd);
+    actor.addEventListener("pointercancel", handleDragEnd);
 
     return () => {
-      stopAnimation();
-      clearPhaseTimer();
-      clearThoughtTimers();
-      clearTouchTimer();
-      clearTimer(standTimer);
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerdown", handleTouchReset);
-      window.removeEventListener("scroll", handleTouchReset);
-      window.removeEventListener("resize", handleResize);
+      clearRestTimers();
+      clearThoughtCycle();
+      window.removeEventListener("pointermove", handleActivity);
+      window.removeEventListener("pointerdown", handleActivity);
+      window.removeEventListener("keydown", handleActivity);
+      window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("visibilitychange", handleVisibility);
       motionQuery.removeEventListener("change", handleMotionChange);
-      touchQuery.removeEventListener("change", handleTouchModeChange);
+      touchQuery.removeEventListener("change", handleTouchChange);
+      actor.removeEventListener("pointerdown", handleDragStart);
+      actor.removeEventListener("pointermove", handleDragMove);
+      actor.removeEventListener("pointerup", handleDragEnd);
+      actor.removeEventListener("pointercancel", handleDragEnd);
     };
   }, []);
+
+  const markSpriteLoaded = (src: string) => {
+    loadedSpritesRef.current.add(src);
+    if (loadedSpritesRef.current.size === 3) setReady(true);
+  };
 
   return (
     <div
@@ -592,65 +361,56 @@ export default function NirattayMascot() {
       <div
         ref={actorRef}
         className="nirattay-mascot__actor"
-        data-phase={phase}
+        data-pose={pose}
+        data-corner="bottom-right"
+        onDragStart={(event) => event.preventDefault()}
       >
-        <div
-          className="nirattay-mascot__character"
-          data-breathing={phase === "HOME"}
-          data-floating={phase === "FLOAT"}
-          data-settling={phase === "SIT"}
-        >
-          <MascotSprite
-            src={NIRATTAY_MASCOT_CONFIG.sprites.idle}
-            visible={phase === "HOME" || phase === "CHAIR"}
-            onLoad={() => markSpriteLoaded(NIRATTAY_MASCOT_CONFIG.sprites.idle)}
-          />
-          <MascotSprite
-            src={NIRATTAY_MASCOT_CONFIG.sprites.runA}
-            visible={phase === "RUN" && runFrame === 0}
-            onLoad={() => markSpriteLoaded(NIRATTAY_MASCOT_CONFIG.sprites.runA)}
-          />
-          <MascotSprite
-            src={NIRATTAY_MASCOT_CONFIG.sprites.runB}
-            visible={phase === "RUN" && runFrame === 1}
-            onLoad={() => markSpriteLoaded(NIRATTAY_MASCOT_CONFIG.sprites.runB)}
-          />
-          <MascotSprite
-            src={NIRATTAY_MASCOT_CONFIG.sprites.float}
-            visible={phase === "FLOAT"}
-            onLoad={() => markSpriteLoaded(NIRATTAY_MASCOT_CONFIG.sprites.float)}
-          />
-          <MascotSprite
-            src={NIRATTAY_MASCOT_CONFIG.sprites.sit}
-            visible={sitting}
-            className="nirattay-mascot__sitting-sprite"
-            onLoad={() => markSpriteLoaded(NIRATTAY_MASCOT_CONFIG.sprites.sit)}
-          />
-          <div className="nirattay-mascot__ground-shadow" />
-        </div>
-
         <Image
-          src={NIRATTAY_MASCOT_CONFIG.sprites.chair}
+          src={NIRATTAY_MASCOT_CONFIG.sprites.idle}
           alt=""
           aria-hidden="true"
           fill
-          sizes="(max-width: 640px) 132px, 180px"
+          sizes="(max-width: 640px) 88px, 120px"
           priority
           unoptimized
           draggable={false}
-          className="nirattay-mascot__sprite nirattay-mascot__chair"
-          data-visible={chairVisible}
-          onLoad={() => markSpriteLoaded(NIRATTAY_MASCOT_CONFIG.sprites.chair)}
+          className="nirattay-mascot__sprite nirattay-mascot__idle"
+          onLoad={() => markSpriteLoaded(NIRATTAY_MASCOT_CONFIG.sprites.idle)}
           onError={(event) => {
             event.currentTarget.style.visibility = "hidden";
           }}
         />
-
-        <div
-          className="nirattay-mascot__thought"
-          data-visible={bubbleVisible}
+        <Image
+          src={NIRATTAY_MASCOT_CONFIG.sprites.float}
+          alt=""
           aria-hidden="true"
-        >
+          fill
+          sizes="(max-width: 640px) 88px, 120px"
+          priority
+          unoptimized
+          draggable={false}
+          className="nirattay-mascot__sprite nirattay-mascot__float"
+          onLoad={() => markSpriteLoaded(NIRATTAY_MASCOT_CONFIG.sprites.float)}
+          onError={(event) => {
+            event.currentTarget.style.visibility = "hidden";
+          }}
+        />
+        <Image
+          src={NIRATTAY_MASCOT_CONFIG.sprites.sit}
+          alt=""
+          aria-hidden="true"
+          fill
+          sizes="(max-width: 640px) 88px, 120px"
+          priority
+          unoptimized
+          draggable={false}
+          className="nirattay-mascot__sprite nirattay-mascot__sit"
+          onLoad={() => markSpriteLoaded(NIRATTAY_MASCOT_CONFIG.sprites.sit)}
+          onError={(event) => {
+            event.currentTarget.style.visibility = "hidden";
+          }}
+        />
+        <div className="nirattay-mascot__thought" data-visible={bubbleVisible}>
           <svg
             className="nirattay-mascot__cloud"
             viewBox="0 0 280 178"
@@ -679,7 +439,7 @@ export default function NirattayMascot() {
               strokeWidth="1.5"
             />
           </svg>
-          <p className="nirattay-mascot__thought-text">{thoughtText}</p>
+          <p className="nirattay-mascot__thought-text">{thought}</p>
         </div>
       </div>
     </div>

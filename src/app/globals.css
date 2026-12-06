@@ -158,6 +158,15 @@ body {
 .nirattay-mascot {
   visibility: hidden;
   overflow: hidden;
+  --mascot-cloud-bg: #f7f4e9;
+  --mascot-cloud-border: #b8c8a6;
+  --mascot-cloud-text: #202820;
+}
+
+.dark .nirattay-mascot {
+  --mascot-cloud-bg: #202820;
+  --mascot-cloud-border: #91a783;
+  --mascot-cloud-text: #f7f4e9;
 }
 
 .nirattay-mascot[data-ready="true"] {
@@ -165,89 +174,60 @@ body {
 }
 
 .nirattay-mascot__actor {
-  position: absolute;
-  top: 0;
-  left: 0;
+  position: fixed;
+  right: 18px;
+  bottom: 0;
   width: 120px;
   height: 150px;
-  transform-origin: center bottom;
-  will-change: transform;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
 
-.nirattay-mascot__character {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  transform-origin: center bottom;
+.nirattay-mascot__actor:active {
+  cursor: grabbing;
 }
 
 .nirattay-mascot__sprite {
+  position: absolute;
+  inset: 0;
   object-fit: contain;
   object-position: center bottom;
   user-select: none;
-  transition: opacity 250ms ease;
+  transition: opacity 260ms ease;
 }
 
-.nirattay-mascot__character[data-breathing="true"] {
+.nirattay-mascot__idle,
+.nirattay-mascot__float,
+.nirattay-mascot__sit {
+  opacity: 0;
+}
+
+.nirattay-mascot__actor[data-pose="idle"] .nirattay-mascot__idle,
+.nirattay-mascot__actor[data-pose="float"] .nirattay-mascot__float,
+.nirattay-mascot__actor[data-pose="sit"] .nirattay-mascot__sit {
+  opacity: 1;
+}
+
+.nirattay-mascot__actor[data-pose="idle"] .nirattay-mascot__idle {
   animation: nirattay-breathe 3s ease-in-out infinite;
 }
 
-.nirattay-mascot__character[data-floating="true"] {
+.nirattay-mascot__actor[data-pose="float"] .nirattay-mascot__float {
   animation: nirattay-float 1.2s ease-in-out infinite;
-}
-
-.nirattay-mascot__character[data-settling="true"]
-  .nirattay-mascot__sitting-sprite {
-  animation: nirattay-settle 250ms ease-out both;
-}
-
-.nirattay-mascot__ground-shadow {
-  position: absolute;
-  right: 22%;
-  bottom: 1px;
-  left: 22%;
-  height: 7px;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 22%);
-  opacity: 0;
-  transform: scaleX(0.82);
-}
-
-.nirattay-mascot__character[data-floating="true"]
-  .nirattay-mascot__ground-shadow {
-  animation: nirattay-shadow 1.2s ease-in-out infinite;
-}
-
-.nirattay-mascot__chair {
-  z-index: 0;
-  opacity: 0;
-  transform: translate3d(30px, 0, 0) scale(0.9);
-  transform-origin: center bottom;
-  transition: opacity 450ms ease-out, transform 450ms ease-out;
-}
-
-.nirattay-mascot__chair[data-visible="true"] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-
-.nirattay-mascot__actor[data-phase="SIT"] .nirattay-mascot__chair {
-  transition-duration: 250ms;
-}
-
-.nirattay-mascot__actor[data-phase="RUN"] .nirattay-mascot__chair {
-  transition-duration: 300ms;
 }
 
 .nirattay-mascot__thought {
   position: absolute;
-  top: -142px;
-  left: -166px;
+  right: 76px;
+  bottom: 122px;
   width: 280px;
   height: 178px;
+  pointer-events: none;
   opacity: 0;
   transform: scale(0.88);
-  transform-origin: 78% 100%;
+  transform-origin: 100% 100%;
   transition: opacity 300ms ease-out, transform 300ms ease-out;
 }
 
@@ -256,12 +236,33 @@ body {
   transform: scale(1);
 }
 
+.nirattay-mascot__actor[data-corner^="top"] .nirattay-mascot__thought {
+  top: 120px;
+  bottom: auto;
+  transform-origin: 100% 0;
+}
+
+.nirattay-mascot__actor[data-corner$="left"] .nirattay-mascot__thought {
+  right: auto;
+  left: 76px;
+  transform-origin: 0 100%;
+}
+
+.nirattay-mascot__actor[data-corner="top-left"] .nirattay-mascot__thought {
+  transform-origin: 0 0;
+}
+
 .nirattay-mascot__cloud {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
+  pointer-events: none;
+}
+
+.nirattay-mascot__actor[data-corner^="top"] .nirattay-mascot__cloud {
+  transform: scaleY(-1);
 }
 
 .nirattay-mascot__thought-text {
@@ -275,10 +276,13 @@ body {
   justify-content: center;
   margin: 0;
   color: var(--mascot-cloud-text);
+  direction: ltr;
   font-family: Bahnschrift, "Segoe UI", Arial, sans-serif;
   font-size: 14px;
   line-height: 1.4;
   text-align: center;
+  unicode-bidi: isolate;
+  transform: none;
 }
 
 @keyframes nirattay-breathe {
@@ -301,41 +305,28 @@ body {
   }
 }
 
-@keyframes nirattay-shadow {
-  0%,
-  100% {
-    opacity: 0.32;
-    transform: scaleX(0.82);
-  }
-  50% {
-    opacity: 0.16;
-    transform: scaleX(1);
-  }
-}
-
-@keyframes nirattay-settle {
-  0% {
-    transform: translateY(6px);
-  }
-  65% {
-    transform: translateY(-2px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
 @media (max-width: 640px) {
   .nirattay-mascot__actor {
+    right: 10px;
     width: 88px;
     height: 110px;
   }
 
   .nirattay-mascot__thought {
-    top: -139px;
-    left: -193px;
-    transform-origin: 83% 100%;
-    transform: scale(0.84);
+    right: 54px;
+    bottom: 92px;
+    transform-origin: 100% 100%;
+    scale: 0.84;
+  }
+
+  .nirattay-mascot__actor[data-corner^="top"] .nirattay-mascot__thought {
+    top: 92px;
+    bottom: auto;
+  }
+
+  .nirattay-mascot__actor[data-corner$="left"] .nirattay-mascot__thought {
+    right: auto;
+    left: 54px;
   }
 }
 
