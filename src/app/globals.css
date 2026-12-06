@@ -158,15 +158,17 @@ body {
 .nirattay-mascot {
   visibility: hidden;
   overflow: hidden;
-  --mascot-cloud-bg: #f7f4e9;
-  --mascot-cloud-border: #b8c8a6;
-  --mascot-cloud-text: #202820;
+  --mascot-cloud-bg: rgba(255, 255, 255, 0.9);
+  --mascot-cloud-border: #dde3ec;
+  --mascot-cloud-text: #121826;
+  --mascot-cloud-shadow: rgba(0, 0, 0, 0.12);
 }
 
 .dark .nirattay-mascot {
-  --mascot-cloud-bg: #202820;
-  --mascot-cloud-border: #91a783;
-  --mascot-cloud-text: #f7f4e9;
+  --mascot-cloud-bg: rgba(20, 28, 43, 0.88);
+  --mascot-cloud-border: rgba(34, 211, 238, 0.45);
+  --mascot-cloud-text: #e8edf5;
+  --mascot-cloud-shadow: rgba(0, 0, 0, 0.35);
 }
 
 .nirattay-mascot[data-ready="true"] {
@@ -175,10 +177,10 @@ body {
 
 .nirattay-mascot__actor {
   position: fixed;
-  right: 18px;
-  bottom: 0;
-  width: 120px;
-  height: 150px;
+  right: 14px;
+  bottom: 14px;
+  width: 136px;
+  height: 170px;
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
@@ -220,36 +222,32 @@ body {
 
 .nirattay-mascot__thought {
   position: absolute;
-  right: 76px;
-  bottom: 122px;
-  width: 280px;
-  height: 178px;
+  top: 28px;
+  right: calc(100% - 18px);
+  width: fit-content;
+  max-width: 15rem;
+  padding: 12px 18px;
   pointer-events: none;
   opacity: 0;
-  transform: scale(0.88);
-  transform-origin: 100% 100%;
-  transition: opacity 300ms ease-out, transform 300ms ease-out;
+  transform: translateY(-50%) scale(0.9);
+  transform-origin: 100% 50%;
+  transition: opacity 250ms ease-out, transform 250ms ease-out;
+  filter: drop-shadow(0 8px 24px var(--mascot-cloud-shadow));
 }
 
 .nirattay-mascot__thought[data-visible="true"] {
   opacity: 1;
-  transform: scale(1);
+  transform: translateY(-50%) scale(1);
 }
 
-.nirattay-mascot__actor[data-corner^="top"] .nirattay-mascot__thought {
-  top: 120px;
-  bottom: auto;
-  transform-origin: 100% 0;
-}
-
-.nirattay-mascot__actor[data-corner$="left"] .nirattay-mascot__thought {
+.nirattay-mascot__thought[data-side="right"] {
   right: auto;
-  left: 76px;
-  transform-origin: 0 100%;
+  left: calc(100% - 18px);
+  transform-origin: 0 50%;
 }
 
-.nirattay-mascot__actor[data-corner="top-left"] .nirattay-mascot__thought {
-  transform-origin: 0 0;
+.nirattay-mascot__thought[data-side="right"][data-visible="true"] {
+  transform: translateY(-50%) scale(1);
 }
 
 .nirattay-mascot__cloud {
@@ -261,28 +259,55 @@ body {
   pointer-events: none;
 }
 
-.nirattay-mascot__actor[data-corner^="top"] .nirattay-mascot__cloud {
-  transform: scaleY(-1);
+.nirattay-mascot__thought-glass {
+  position: absolute;
+  inset: 0;
+  clip-path: url(#nirattay-thought-cloud-clip);
+  background: var(--mascot-cloud-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
 }
 
 .nirattay-mascot__thought-text {
-  position: absolute;
-  top: 25px;
-  left: 33px;
-  display: flex;
-  width: 205px;
-  height: 93px;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  z-index: 1;
+  width: max-content;
+  max-width: calc(15rem - 36px);
+  max-height: calc(2 * 1.35em);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   margin: 0;
   color: var(--mascot-cloud-text);
   direction: ltr;
   font-family: Bahnschrift, "Segoe UI", Arial, sans-serif;
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.35;
   text-align: center;
   unicode-bidi: isolate;
-  transform: none;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .nirattay-mascot__thought-glass {
+    background: #fff;
+  }
+
+  .dark .nirattay-mascot__thought-glass {
+    background: #141c2b;
+  }
+}
+
+.nirattay-mascot__thought svg path {
+  fill: none;
+  stroke: var(--mascot-cloud-border);
+  stroke-width: 1.5px;
+}
+
+.nirattay-mascot__thought svg circle {
+  fill: var(--mascot-cloud-bg);
+  stroke: var(--mascot-cloud-border);
+  stroke-width: 1.5px;
 }
 
 @keyframes nirattay-breathe {
@@ -307,26 +332,19 @@ body {
 
 @media (max-width: 640px) {
   .nirattay-mascot__actor {
-    right: 10px;
-    width: 88px;
-    height: 110px;
+    right: 14px;
+    bottom: 14px;
+    width: 104px;
+    height: 130px;
   }
 
   .nirattay-mascot__thought {
-    right: 54px;
-    bottom: 92px;
-    transform-origin: 100% 100%;
-    scale: 0.84;
+    top: 22px;
   }
 
-  .nirattay-mascot__actor[data-corner^="top"] .nirattay-mascot__thought {
-    top: 92px;
-    bottom: auto;
-  }
-
-  .nirattay-mascot__actor[data-corner$="left"] .nirattay-mascot__thought {
+  .nirattay-mascot__thought[data-side="right"] {
     right: auto;
-    left: 54px;
+    left: calc(100% - 18px);
   }
 }
 
@@ -340,7 +358,7 @@ body {
   }
 
   .nirattay-mascot__thought {
-    transform: none !important;
+    transform: translateY(-50%) !important;
   }
 }
 

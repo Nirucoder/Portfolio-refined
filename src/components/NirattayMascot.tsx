@@ -52,21 +52,44 @@ export const NIRATTAY_MASCOT_CONFIG = {
 } as const;
 
 const SECTION_IDS: ThoughtSection[] = [
-  "work",
-  "skills",
+  "hero",
   "people",
+  "skills",
+  "work",
   "experience",
   "education",
   "contact",
 ];
 
+function buildCloudPath(width: number, height: number, bump = 14) {
+  const inset = 1.5;
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const radiusX = Math.max(1, centerX - bump - inset);
+  const radiusY = Math.max(1, centerY - bump - inset);
+  const points = 128;
+
+  return (
+    Array.from({ length: points }, (_, index) => {
+      const angle = (index / points) * Math.PI * 2;
+      const scallop = bump * Math.cos(angle * 8);
+      const x = centerX + (radiusX + scallop) * Math.cos(angle);
+      const y = centerY + (radiusY + scallop) * Math.sin(angle);
+      return `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`;
+    }).join(" ") + " Z"
+  );
+}
+
 export default function NirattayMascot() {
   const actorRef = useRef<HTMLDivElement>(null);
+  const thoughtBubbleRef = useRef<HTMLDivElement>(null);
   const [pose, setPose] = useState<MascotPose>("idle");
   const [thought, setThought] = useState("");
   const [bubbleVisible, setBubbleVisible] = useState(false);
   const [ready, setReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [bubbleSize, setBubbleSize] = useState({ width: 180, height: 80 });
+  const [bubbleSide, setBubbleSide] = useState<"left" | "right">("left");
   const poseRef = useRef<MascotPose>("idle");
   const thoughtRef = useRef("");
   const loadedSpritesRef = useRef(new Set<string>());
@@ -104,14 +127,43 @@ export default function NirattayMascot() {
 
     const activeSection = (): ThoughtSection => {
       const middle = window.innerHeight / 2;
-      const section = SECTION_IDS.map((id) => document.getElementById(id)).find(
-        (element) => {
-          if (!element) return false;
-          const bounds = element.getBoundingClientRect();
-          return bounds.top <= middle && bounds.bottom >= middle;
-        }
+      const sections = SECTION_IDS.map((id) => ({
+        id,
+        element: document.getElementById(id === "hero" ? "home" : id),
+      })).filter(
+        (section): section is { id: ThoughtSection; element: HTMLElement } =>
+          section.element instanceof HTMLElement
       );
-      return (section?.id as ThoughtSection | undefined) ?? "hero";
+      const active = sections.find(({ element }) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.top <= middle && bounds.bottom >= middle;
+      });
+      if (active) return active.id;
+
+      const nearest = sections.reduce<
+        { id: ThoughtSection; distance: number } | null
+      >((result, section) => {
+        const bounds = section.element.getBoundingClientRect();
+        const distance =
+          middle < bounds.top
+            ? bounds.top - middle
+            : middle - bounds.bottom;
+        return !result || distance < result.distance
+          ? { id: section.id, distance }
+          : result;
+      }, null);
+      return nearest?.id ?? "hero";
+    };
+
+    const showThought = (next: string) => {
+      const delay = thoughtRef.current ? 100 : 0;
+      setBubbleVisible(false);
+      clearTimer(swapTimer);
+      swapTimer = window.setTimeout(() => {
+        thoughtRef.current = next;
+        setThought(next);
+        window.requestAnimationFrame(() => setBubbleVisible(true));
+      }, delay);
     };
 
     const getNextThought = (): string | null => {
@@ -140,10 +192,8 @@ export default function NirattayMascot() {
         available[Math.floor(Math.random() * available.length)] ?? options[0];
       thoughtIndex = NIRATTAY_MASCOT_CONFIG.thoughts.introduction.length;
       lastThought = next;
-      thoughtRef.current = next;
       clearThoughtCycle();
-      setThought(next);
-      window.requestAnimationFrame(() => setBubbleVisible(true));
+      showThought(next);
     };
 
     const startThoughts = () => {
@@ -153,16 +203,7 @@ export default function NirattayMascot() {
         const next = getNextThought();
         if (!next) return;
         thoughtsShown += 1;
-        setBubbleVisible(false);
-        clearTimer(swapTimer);
-        swapTimer = window.setTimeout(
-          () => {
-            thoughtRef.current = next;
-            setThought(next);
-            window.requestAnimationFrame(() => setBubbleVisible(true));
-          },
-          thoughtRef.current ? 180 : 0
-        );
+        showThought(next);
         if (thoughtsShown < 3) {
           thoughtTimer = window.setTimeout(
             showNext,
@@ -314,6 +355,7 @@ export default function NirattayMascot() {
       const bounds = actor.getBoundingClientRect();
       const onLeft = bounds.left + bounds.width / 2 < window.innerWidth / 2;
       const onTop = bounds.top + bounds.height / 2 < window.innerHeight / 2;
+      setBubbleSide(bounds.left < 280 ? "right" : "left");
       actor.dataset.corner = `${onTop ? "top" : "bottom"}-${
         onLeft ? "left" : "right"
       }`;
@@ -330,7 +372,9 @@ export default function NirattayMascot() {
     };
 
     setReducedMotion(motionQuery.matches);
-    lastSpokenSection = activeSection();
+    const initialSection = activeSection();
+    lastSpokenSection = initialSection === "hero" ? "hero" : null;
+    if (initialSection !== "hero") speakForSection();
     if (motionQuery.matches) {
       scheduleRest(NIRATTAY_MASCOT_CONFIG.timing.sitAfterIdle);
     } else {
@@ -372,6 +416,37 @@ export default function NirattayMascot() {
       actor.removeEventListener("pointercancel", handleDragEnd);
     };
   }, []);
+
+  useEffect(() => {
+    const bubble = thoughtBubbleRef.current;
+    const actor = actorRef.current;
+    if (!bubble || !actor) return;
+
+    const observer = new ResizeObserver(() => {
+      const bounds = bubble.getBoundingClientRect();
+      if (bounds.width > 0 && bounds.height > 0) {
+        setBubbleSize({
+          width: Math.ceil(bounds.width),
+          height: Math.ceil(bounds.height),
+        });
+      }
+    });
+    const updateSide = () => {
+      const bounds = actor.getBoundingClientRect();
+      setBubbleSide(bounds.left < 280 ? "right" : "left");
+    };
+
+    observer.observe(bubble);
+    updateSide();
+    window.addEventListener("resize", updateSide, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateSide);
+    };
+  }, []);
+
+  const cloudPath = buildCloudPath(bubbleSize.width, bubbleSize.height);
 
   const markSpriteLoaded = (src: string) => {
     loadedSpritesRef.current.add(src);
@@ -437,38 +512,51 @@ export default function NirattayMascot() {
             event.currentTarget.style.visibility = "hidden";
           }}
         />
-        <div className="nirattay-mascot__thought" data-visible={bubbleVisible}>
+        <div
+          ref={thoughtBubbleRef}
+          className="nirattay-mascot__thought"
+          data-visible={bubbleVisible}
+          data-side={bubbleSide}
+        >
           <svg
             className="nirattay-mascot__cloud"
-            viewBox="0 0 280 178"
+            width={bubbleSize.width}
+            height={bubbleSize.height}
+            viewBox={`0 0 ${bubbleSize.width} ${bubbleSize.height}`}
             role="presentation"
           >
+            <defs>
+              <clipPath
+                id="nirattay-thought-cloud-clip"
+                clipPathUnits="userSpaceOnUse"
+              >
+                <path d={cloudPath} />
+              </clipPath>
+            </defs>
             <path
-              d="M75 26C61 7 34 11 31 34 8 34 1 61 19 75 4 95 17 119 42 118 42 142 69 151 88 136 104 157 133 155 145 135 166 152 195 144 202 121 229 129 250 111 241 88 263 76 260 48 238 41 240 17 211 7 192 22 175 2 146 5 138 26 122 8 92 8 75 26Z"
-              fill="var(--mascot-cloud-bg)"
-              fillOpacity="0.62"
+              d={cloudPath}
+              fill="none"
               stroke="var(--mascot-cloud-border)"
               strokeWidth="1.5"
             />
             <circle
-              cx="214"
-              cy="151"
-              r="5"
+              cx={bubbleSide === "left" ? bubbleSize.width + 5 : -5}
+              cy={bubbleSize.height / 2 + 5}
+              r="4.5"
               fill="var(--mascot-cloud-bg)"
-              fillOpacity="0.62"
               stroke="var(--mascot-cloud-border)"
               strokeWidth="1.5"
             />
             <circle
-              cx="228"
-              cy="166"
+              cx={bubbleSide === "left" ? bubbleSize.width + 14 : -14}
+              cy={bubbleSize.height / 2 + 12}
               r="2.5"
               fill="var(--mascot-cloud-bg)"
-              fillOpacity="0.62"
               stroke="var(--mascot-cloud-border)"
               strokeWidth="1.5"
             />
           </svg>
+          <div className="nirattay-mascot__thought-glass" />
           <p className="nirattay-mascot__thought-text">{thought}</p>
         </div>
       </div>
