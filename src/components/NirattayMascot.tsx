@@ -42,9 +42,9 @@ export const NIRATTAY_MASCOT_CONFIG = {
     } satisfies Record<ThoughtSection, string[]>,
   },
   timing: {
-    sitAfterIdle: 1500,
+    sitAfterIdle: 850,
     floatDuration: 700,
-    thoughtDelay: 600,
+    thoughtDelay: 300,
     thoughtInterval: 5000,
     touchIdle: 1800,
   },
@@ -211,7 +211,6 @@ export default function NirattayMascot() {
     const resetToIdle = () => {
       clearRestTimers();
       clearThoughtCycle();
-      setThoughtVisible(false);
       changePose("idle");
     };
 
