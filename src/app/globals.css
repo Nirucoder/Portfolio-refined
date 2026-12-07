@@ -159,9 +159,9 @@ body {
 }
 
 .nirattay-mascot__actor {
-  position: fixed;
-  right: 14px;
-  bottom: 14px;
+  position: absolute;
+  left: 14px;
+  top: 14px;
   width: 160px;
   height: 200px;
   pointer-events: auto;
@@ -233,8 +233,8 @@ body {
 
 @media (max-width: 640px) {
   .nirattay-mascot__actor {
-    right: 14px;
-    bottom: 14px;
+    left: 14px;
+    top: 14px;
     width: 120px;
     height: 150px;
   }
