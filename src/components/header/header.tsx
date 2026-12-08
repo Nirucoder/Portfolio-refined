@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   { label: "Work", href: "/#work", id: "work" },
   { label: "Experience", href: "/#experience", id: "experience" },
   { label: "Education", href: "/#education", id: "education" },
-  { label: "Community", href: "/#community", id: "community" },
+  { label: "Community", href: "/#membership", id: "community" },
   { label: "Activity", href: "/#coding", id: "coding" },
   { label: "Blog", href: "/blogs", id: "blogs" },
   { label: "Contact", href: "/#contact", id: "contact" },
@@ -39,7 +39,8 @@ export default function Header() {
       "work",
       "experience",
       "education",
-      "community",
+      "membership",
+      "certifications",
       "coding",
       "contact",
     ];
@@ -48,7 +49,14 @@ export default function Header() {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActiveId(entry.target.id === "home" ? "" : entry.target.id);
+            const targetId = entry.target.id;
+            setActiveId(
+              targetId === "home"
+                ? ""
+                : targetId === "membership" || targetId === "certifications"
+                  ? "community"
+                  : targetId
+            );
           }
         }
       },
