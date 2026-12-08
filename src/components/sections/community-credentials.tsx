@@ -30,7 +30,7 @@ export default function CommunityCredentialsSection() {
             </p>
           </motion.div>
 
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-xl">
             <motion.article
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -92,7 +92,7 @@ export default function CommunityCredentialsSection() {
             </p>
           </motion.div>
 
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-xl">
             <motion.article
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
