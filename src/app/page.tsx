@@ -8,6 +8,7 @@ import SkillsSection from "@/components/sections/skills";
 import WorkSection from "@/components/sections/work";
 import MoreWorkSection from "@/components/sections/more-work";
 import EducationSection from "@/components/sections/education";
+import CommunityCredentialsSection from "@/components/sections/community-credentials";
 import CodingStatsSection from "@/components/sections/coding-stats";
 import ContactSection from "@/components/sections/contact";
 
@@ -21,6 +22,7 @@ export default function MainPage() {
         <WorkSection />
         <MoreWorkSection />
         <EducationSection />
+        <CommunityCredentialsSection />
         <CodingStatsSection />
         <ContactSection />
       </main>

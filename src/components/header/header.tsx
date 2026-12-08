@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { label: "Work", href: "/#work", id: "work" },
   { label: "Experience", href: "/#experience", id: "experience" },
   { label: "Education", href: "/#education", id: "education" },
+  { label: "Community", href: "/#community", id: "community" },
   { label: "Activity", href: "/#coding", id: "coding" },
   { label: "Blog", href: "/blogs", id: "blogs" },
   { label: "Contact", href: "/#contact", id: "contact" },
@@ -38,6 +39,7 @@ export default function Header() {
       "work",
       "experience",
       "education",
+      "community",
       "coding",
       "contact",
     ];
