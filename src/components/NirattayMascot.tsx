@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 type MascotMode = "idle" | "running" | "book" | "laptop";
+type MascotCorner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 type ThoughtSection =
   | "work"
   | "skills"
@@ -26,6 +27,17 @@ type ActivePageSection = {
   thought: ThoughtSection;
   element: HTMLElement;
 };
+
+const MASCOT_POSITION_STORAGE_KEY = "nirattay-mascot-corner";
+
+function isMascotCorner(value: string | null): value is MascotCorner {
+  return (
+    value === "top-left" ||
+    value === "top-right" ||
+    value === "bottom-left" ||
+    value === "bottom-right"
+  );
+}
 
 export const NIRATTAY_MASCOT_CONFIG = {
   media: {
@@ -414,9 +426,20 @@ export default function NirattayMascot() {
       const onLeft = bounds.left + bounds.width / 2 < window.innerWidth / 2;
       const onTop = bounds.top + bounds.height / 2 < window.innerHeight / 2;
       setThoughtSide(bounds.left < 280 ? "right" : "left");
-      actor.dataset.corner = `${onTop ? "top" : "bottom"}-${
+      const cornerValue = `${onTop ? "top" : "bottom"}-${
         onLeft ? "left" : "right"
       }`;
+      if (isMascotCorner(cornerValue)) {
+        actor.dataset.corner = cornerValue;
+        try {
+          window.localStorage.setItem(
+            MASCOT_POSITION_STORAGE_KEY,
+            cornerValue
+          );
+        } catch (error) {
+          console.warn("Could not save the mascot position preference.", error);
+        }
+      }
       actor.style.left = onLeft ? "16px" : "auto";
       actor.style.right = onLeft ? "auto" : "16px";
       actor.style.top = onTop ? "16px" : "auto";
@@ -430,6 +453,16 @@ export default function NirattayMascot() {
     };
 
     setReducedMotion(motionQuery.matches);
+    try {
+      const savedCorner = window.localStorage.getItem(
+        MASCOT_POSITION_STORAGE_KEY
+      );
+      if (isMascotCorner(savedCorner)) {
+        actor.dataset.corner = savedCorner;
+      }
+    } catch (error) {
+      console.warn("Could not load the mascot position preference.", error);
+    }
     const initialSection = activeSection();
     lastPositionedSection = initialSection?.id ?? null;
     lastSpokenSection =
@@ -493,7 +526,7 @@ export default function NirattayMascot() {
         ref={actorRef}
         className="nirattay-mascot__actor"
         data-mode={mode}
-        data-corner="bottom-right"
+        data-corner="bottom-left"
         onDragStart={(event) => event.preventDefault()}
       >
         <Image

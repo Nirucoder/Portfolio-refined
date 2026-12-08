@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { config } from "@/data/config";
 
-export const revalidate = 3600;
+const STATS_REVALIDATE_SECONDS = 300;
+
+export const revalidate = 300;
 
 type ContributionDay = {
   date: string;
@@ -32,12 +34,12 @@ async function fetchGitHubStats(): Promise<CodingStatsPayload["github"]> {
   const username = config.githubUsername;
   const [contribRes, userRes] = await Promise.allSettled([
     fetch(`https://github-contributions-api.jogruber.de/v4/${username}?y=last`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: STATS_REVALIDATE_SECONDS },
       signal: AbortSignal.timeout(5000),
     }),
     fetch(`https://api.github.com/users/${username}`, {
       headers: { Accept: "application/vnd.github+json" },
-      next: { revalidate: 3600 },
+      next: { revalidate: STATS_REVALIDATE_SECONDS },
       signal: AbortSignal.timeout(5000),
     }),
   ]);
@@ -91,7 +93,7 @@ async function fetchLeetCodeStats(): Promise<CodingStatsPayload["leetcode"]> {
       `,
       variables: { username },
     }),
-    next: { revalidate: 3600 },
+    next: { revalidate: STATS_REVALIDATE_SECONDS },
     signal: AbortSignal.timeout(5000),
   });
 
@@ -130,7 +132,7 @@ export async function GET() {
 
   return NextResponse.json(payload, {
     headers: {
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
     },
   });
 }
