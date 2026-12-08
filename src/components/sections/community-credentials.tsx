@@ -6,6 +6,8 @@ import { ArrowUpRight, BadgeCheck, UsersRound } from "lucide-react";
 
 const CREDENTIAL_URL =
   "https://www.credly.com/badges/f88c9393-e76e-4292-bb2d-322b11306cdf/public_url";
+const CALCUTTA_AI_CLUB_PROFILE_URL =
+  "https://calaiclub.com/member/nirattay-biswas-f61c28d3";
 
 export default function CommunityCredentialsSection() {
   return (
@@ -67,6 +69,15 @@ export default function CommunityCredentialsSection() {
                 A member of a growing community bringing together people
                 passionate about AI, innovation, and building in Eastern India.
               </p>
+              <a
+                href={CALCUTTA_AI_CLUB_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#38cdfa]/30 bg-[#38cdfa]/10 px-4 py-2 text-sm font-semibold text-[#38cdfa] transition-colors hover:bg-[#38cdfa]/20"
+              >
+                View my member profile
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </a>
             </motion.article>
           </div>
         </div>
