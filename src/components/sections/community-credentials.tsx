@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "motion/react";
-import { ArrowUpRight, BadgeCheck, UsersRound } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Cloud, UsersRound } from "lucide-react";
 
 const CREDENTIAL_URL =
   "https://www.credly.com/badges/f88c9393-e76e-4292-bb2d-322b11306cdf/public_url";
@@ -79,6 +79,7 @@ export default function CommunityCredentialsSection() {
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </motion.article>
+
           </div>
         </div>
       </section>
@@ -103,7 +104,7 @@ export default function CommunityCredentialsSection() {
             </p>
           </motion.div>
 
-          <div className="max-w-xl">
+          <div className="grid max-w-5xl grid-cols-1 gap-5 md:grid-cols-2">
             <motion.article
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -156,6 +157,51 @@ export default function CommunityCredentialsSection() {
                 Verify credential
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </a>
+            </motion.article>
+
+            <motion.article
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.4, delay: 0.16 }}
+              className="rounded-2xl border border-white/10 bg-[#12131a] p-6 md:p-8 shadow-[0_14px_36px_rgba(0,0,0,0.3)]"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <span className="w-10 h-10 rounded-xl bg-[#F6BA53]/10 border border-[#F6BA53]/25 flex items-center justify-center text-[#F6BA53]">
+                  <Cloud className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="text-xs font-mono uppercase tracking-[0.16em] text-[#F6BA53]">
+                  Currently pursuing
+                </span>
+              </div>
+
+              <div className="flex items-center justify-center rounded-xl bg-white p-3 h-48 mb-6">
+                <Image
+                  src="/assets/aws-cloud-practitioner.png"
+                  alt="AWS Certified Cloud Practitioner foundational badge"
+                  width={240}
+                  height={240}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+
+              <h3 className="font-sans font-bold text-2xl text-white">
+                AWS Certified Cloud Practitioner
+              </h3>
+              <div className="mt-2 flex items-center gap-3 text-sm font-medium text-white/55">
+                <Image
+                  src="/assets/aws-logo.svg"
+                  alt="Amazon Web Services logo"
+                  width={72}
+                  height={43}
+                  className="h-10 w-auto"
+                />
+                <span>Foundational certification</span>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-white/65">
+                Currently studying foundational AWS cloud concepts, services,
+                security, and pricing.
+              </p>
             </motion.article>
           </div>
         </div>
