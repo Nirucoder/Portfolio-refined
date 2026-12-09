@@ -184,10 +184,38 @@ export default function MoreWorkSection() {
                         </div>
                       </div>
 
-                      {/* Scannable 1-line summary */}
-                      <p className="mt-3 text-xs sm:text-sm text-white/60 line-clamp-1">
-                        {exp.summary}
-                      </p>
+                      {exp.roles ? (
+                        <div className="mt-3 space-y-2">
+                          {exp.roles.map((role, roleIndex) => (
+                            <div
+                              key={`${role.title}-${role.startDate}`}
+                              className={`relative flex items-start gap-2 ${
+                                isLeft ? "md:flex-row-reverse md:text-right" : ""
+                              }`}
+                            >
+                              <span
+                                className={`mt-1.5 h-2 w-2 shrink-0 rounded-full border border-[#12131a] ${
+                                  roleIndex === exp.roles!.length - 1
+                                    ? "bg-[#43d6a0]"
+                                    : "bg-[#38cdfa]"
+                                }`}
+                              />
+                              <div className="min-w-0">
+                                <p className="text-xs sm:text-sm font-semibold text-white/85">
+                                  {role.title}
+                                </p>
+                                <p className="text-[11px] font-mono text-white/45 mt-0.5">
+                                  {role.startDate} – {role.endDate}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-xs sm:text-sm text-white/60 line-clamp-1">
+                          {exp.summary}
+                        </p>
+                      )}
 
                       {/* Dates & Active badge below */}
                       <div
@@ -285,6 +313,43 @@ export default function MoreWorkSection() {
                   </div>
                 </div>
               </DialogHeader>
+
+              {selectedExp.roles && (
+                <div className="mt-1 mb-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                  <p className="mb-3 text-xs font-mono uppercase tracking-[0.16em] text-white/45">
+                    Role timeline
+                  </p>
+                  <div className="space-y-3">
+                    {selectedExp.roles.map((role, roleIndex) => (
+                      <div key={`${role.title}-${role.startDate}`} className="flex gap-3">
+                        <div className="flex flex-col items-center">
+                          <span
+                            className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
+                              roleIndex === selectedExp.roles!.length - 1
+                                ? "bg-[#43d6a0]"
+                                : "bg-[#38cdfa]"
+                            }`}
+                          />
+                          {roleIndex < selectedExp.roles!.length - 1 && (
+                            <span className="mt-1 h-full w-px bg-white/15" />
+                          )}
+                        </div>
+                        <div className="pb-1">
+                          <p className="text-sm font-semibold text-white">
+                            {role.title}
+                          </p>
+                          <p className="mt-0.5 text-xs font-mono text-white/50">
+                            {role.startDate} – {role.endDate}
+                          </p>
+                          <p className="mt-1 text-xs text-white/65">
+                            {role.summary}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <ul className="mt-2 space-y-2.5 text-sm text-white/80 leading-relaxed">
                 {selectedExp.description.map((point, i) => (

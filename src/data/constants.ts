@@ -330,6 +330,14 @@ export type Experience = {
   skills: SkillNames[];
   link?: string;
   active?: boolean;
+  roles?: ExperienceRole[];
+};
+
+export type ExperienceRole = {
+  title: string;
+  startDate: string;
+  endDate: string;
+  summary: string;
 };
 
 export const EXPERIENCE: Experience[] = [
@@ -394,12 +402,12 @@ export const EXPERIENCE: Experience[] = [
   },
   {
     id: 5,
-    startDate: "Sep '26",
+    startDate: "Aug '25",
     endDate: "Present",
-    title: "AI/ML Lead",
+    title: "AI/ML Member → Lead",
     company: "SRM Insider",
     category: "academia",
-    summary: "Promoted to AI/ML Lead for outstanding contribution and technical leadership.",
+    summary: "Progressed from member to lead through outstanding contribution and technical leadership.",
     description: [
       "Promoted to AI/ML Lead following excellent performance and consistent contribution as an AI/ML Member.",
       "Lead AI/ML initiatives and guide members in building end-to-end machine learning projects and solutions.",
@@ -407,20 +415,20 @@ export const EXPERIENCE: Experience[] = [
     ],
     skills: [SkillNames.PYTHON, SkillNames.PYTORCH, SkillNames.GIT],
     active: true,
-  },
-  {
-    id: 6,
-    startDate: "Aug '25",
-    endDate: "Sep '26",
-    title: "AI/ML Member",
-    company: "SRM Insider",
-    category: "academia",
-    summary: "Built AI/ML work and contributed to the club's technical domain.",
-    description: [
-      "Contributed to AI/ML projects, technical sessions, peer learning, and experimentation.",
-      "Recognized for excellent contribution and promoted to AI/ML Lead in September 2026.",
+    roles: [
+      {
+        title: "AI/ML Member",
+        startDate: "Aug '25",
+        endDate: "Sep '26",
+        summary: "Built AI/ML work and contributed to the club's technical domain.",
+      },
+      {
+        title: "AI/ML Lead",
+        startDate: "Sep '26",
+        endDate: "Present",
+        summary: "Promoted for outstanding contribution and technical leadership.",
+      },
     ],
-    skills: [SkillNames.PYTHON, SkillNames.PYTORCH, SkillNames.GIT],
   },
   {
     id: 7,
