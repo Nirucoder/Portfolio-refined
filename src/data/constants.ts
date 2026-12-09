@@ -404,7 +404,7 @@ export const EXPERIENCE: Experience[] = [
     id: 5,
     startDate: "Aug '25",
     endDate: "Present",
-    title: "AI/ML Member → Lead",
+    title: "AI/ML Lead",
     company: "SRM Insider",
     category: "academia",
     summary: "Progressed from member to lead through outstanding contribution and technical leadership.",
@@ -417,16 +417,16 @@ export const EXPERIENCE: Experience[] = [
     active: true,
     roles: [
       {
-        title: "AI/ML Member",
-        startDate: "Aug '25",
-        endDate: "Sep '26",
-        summary: "Built AI/ML work and contributed to the club's technical domain.",
-      },
-      {
         title: "AI/ML Lead",
         startDate: "Sep '26",
         endDate: "Present",
         summary: "Promoted for outstanding contribution and technical leadership.",
+      },
+      {
+        title: "AI/ML Member",
+        startDate: "Aug '25",
+        endDate: "Sep '26",
+        summary: "Built AI/ML work and contributed to the club's technical domain.",
       },
     ],
   },

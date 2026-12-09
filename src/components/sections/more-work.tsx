@@ -185,17 +185,15 @@ export default function MoreWorkSection() {
                       </div>
 
                       {exp.roles ? (
-                        <div className="mt-3 space-y-2">
-                          {exp.roles.map((role, roleIndex) => (
+                        <div className="relative mt-3 space-y-2.5 pl-4 before:absolute before:left-[3px] before:top-2.5 before:bottom-2.5 before:w-px before:bg-white/15">
+                          {[...exp.roles].reverse().map((role, roleIndex) => (
                             <div
                               key={`${role.title}-${role.startDate}`}
-                              className={`relative flex items-start gap-2 ${
-                                isLeft ? "md:flex-row-reverse md:text-right" : ""
-                              }`}
+                              className="relative flex items-start"
                             >
                               <span
-                                className={`mt-1.5 h-2 w-2 shrink-0 rounded-full border border-[#12131a] ${
-                                  roleIndex === exp.roles!.length - 1
+                                className={`absolute -left-4 mt-1.5 h-2 w-2 shrink-0 rounded-full border border-[#12131a] ${
+                                  roleIndex === 0
                                     ? "bg-[#43d6a0]"
                                     : "bg-[#38cdfa]"
                                 }`}
@@ -320,12 +318,12 @@ export default function MoreWorkSection() {
                     Role timeline
                   </p>
                   <div className="space-y-3">
-                    {selectedExp.roles.map((role, roleIndex) => (
+                    {[...selectedExp.roles].reverse().map((role, roleIndex) => (
                       <div key={`${role.title}-${role.startDate}`} className="flex gap-3">
                         <div className="flex flex-col items-center">
                           <span
                             className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
-                              roleIndex === selectedExp.roles!.length - 1
+                              roleIndex === 0
                                 ? "bg-[#43d6a0]"
                                 : "bg-[#38cdfa]"
                             }`}
