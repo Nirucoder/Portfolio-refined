@@ -2,7 +2,14 @@
 
 import React from "react";
 import { motion } from "motion/react";
-import { BrainCircuit, Code2, Database } from "lucide-react";
+import {
+  BrainCircuit,
+  Braces,
+  Database,
+  PanelsTopLeft,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
 import { SKILL_GROUPS, SKILLS } from "@/data/constants";
 import Interactive3DScene from "@/components/ui/interactive-3d-scene";
 
@@ -12,7 +19,14 @@ const ACCENT_BORDER: Record<"cyan" | "coral" | "gold", string> = {
   gold: "border-[#F6BA53]/20 bg-[#F6BA53]/[0.06] text-[#F6BA53]",
 };
 
-const GROUP_ICONS = [BrainCircuit, Code2, Database];
+const GROUP_ICONS = [
+  BrainCircuit,
+  Sparkles,
+  PanelsTopLeft,
+  Database,
+  Braces,
+  Wrench,
+];
 
 const SKILL_ACCENT: Record<"cyan" | "coral" | "gold", string> = {
   cyan: "group-hover:border-[#38cdfa]/30",
@@ -62,11 +76,7 @@ export default function SkillsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.4, delay: groupIdx * 0.08 }}
-              className={`group relative min-w-0 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#18181d] p-5 sm:p-7 shadow-[0_16px_40px_rgba(0,0,0,0.22)] transition-colors duration-300 hover:border-white/15 ${
-                groupIdx === SKILL_GROUPS.length - 1
-                  ? "lg:col-span-2 lg:max-w-[calc(50%-0.75rem)]"
-                  : ""
-              }`}
+              className="group relative min-w-0 rounded-2xl border border-white/[0.08] bg-[#18181d] p-5 sm:p-7 shadow-[0_16px_40px_rgba(0,0,0,0.22)] transition-colors duration-300 hover:border-white/15"
             >
               <div className="flex items-center gap-3.5 mb-6">
                 <span
@@ -95,15 +105,23 @@ export default function SkillsSection() {
                   return (
                     <div
                       key={skill.name}
-                      title={skill.label}
-                      className={`group/skill flex h-11 min-w-11 items-center justify-center rounded-lg border border-transparent px-2 transition-colors ${SKILL_ACCENT[group.accent]}`}
+                      role="img"
+                      aria-label={skill.label}
+                      tabIndex={0}
+                      className={`group/skill relative z-0 flex h-11 min-w-11 items-center justify-center rounded-lg border border-transparent px-2 transition-colors hover:z-20 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${SKILL_ACCENT[group.accent]}`}
                     >
                       <img
                         src={skill.icon}
-                        alt={skill.label}
+                        alt=""
                         className="h-7 w-7 shrink-0 object-contain transition-transform group-hover/skill:scale-110"
                         loading="lazy"
                       />
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none absolute bottom-[calc(100%+0.55rem)] left-1/2 z-30 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md border border-white/10 bg-[#0b0b0d] px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-xl transition-all duration-150 group-hover/skill:translate-y-0 group-hover/skill:opacity-100 group-focus-visible/skill:translate-y-0 group-focus-visible/skill:opacity-100"
+                      >
+                        {skill.label}
+                      </span>
                     </div>
                   );
                 })}

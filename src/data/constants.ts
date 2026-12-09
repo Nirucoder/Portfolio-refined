@@ -254,7 +254,7 @@ export const SKILL_GROUPS: {
   extraBadges: string[];
 }[] = [
   {
-    title: "ai / ml & vision",
+    title: "AI & Machine Learning",
     accent: "cyan",
     items: [
       SkillNames.PYTORCH,
@@ -264,41 +264,57 @@ export const SKILL_GROUPS: {
       SkillNames.NUMPY,
       SkillNames.STREAMLIT,
     ],
-    extraBadges: ["YOLOv8", "Roboflow", "SHAP", "Med42-v2 (70B)", "Llama 3.1", "RAG"],
+    extraBadges: ["YOLOv8", "Roboflow", "SHAP"],
   },
   {
-    title: "languages & web",
+    title: "LLM & Generative AI",
     accent: "coral",
+    items: [],
+    extraBadges: ["Med42-v2 (70B)", "Llama 3.1", "RAG"],
+  },
+  {
+    title: "Frontend Development",
+    accent: "gold",
     items: [
-      SkillNames.PYTHON,
-      SkillNames.CPP,
-      SkillNames.C,
-      SkillNames.JAVA,
       SkillNames.TS,
       SkillNames.JS,
       SkillNames.REACT,
       SkillNames.NEXTJS,
-      SkillNames.NODEJS,
-      SkillNames.EXPRESS,
-      SkillNames.FASTAPI,
       SkillNames.TAILWIND,
     ],
-    extraBadges: ["REST APIs"],
+    extraBadges: [],
   },
   {
-    title: "data & tools",
-    accent: "gold",
+    title: "Backend & Databases",
+    accent: "cyan",
     items: [
+      SkillNames.PYTHON,
+      SkillNames.FASTAPI,
+      SkillNames.NODEJS,
+      SkillNames.EXPRESS,
       SkillNames.POSTGRES,
       SkillNames.SQLITE,
       SkillNames.SUPABASE,
       SkillNames.FIREBASE,
+    ],
+    extraBadges: ["REST APIs", "SQLAlchemy"],
+  },
+  {
+    title: "Languages",
+    accent: "coral",
+    items: [SkillNames.CPP, SkillNames.C, SkillNames.JAVA],
+    extraBadges: [],
+  },
+  {
+    title: "Developer Tools",
+    accent: "gold",
+    items: [
       SkillNames.GIT,
       SkillNames.GITHUB,
       SkillNames.DOCKER,
       SkillNames.VERCEL,
     ],
-    extraBadges: ["SQLAlchemy"],
+    extraBadges: [],
   },
 ];
 
