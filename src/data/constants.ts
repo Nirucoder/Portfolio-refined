@@ -394,13 +394,14 @@ export const EXPERIENCE: Experience[] = [
   },
   {
     id: 5,
-    startDate: "2025",
+    startDate: "Sep '26",
     endDate: "Present",
     title: "AI/ML Lead",
     company: "SRM Insider",
     category: "academia",
-    summary: "Leads AI/ML initiatives, technical sessions, and student mentorship.",
+    summary: "Promoted to AI/ML Lead for outstanding contribution and technical leadership.",
     description: [
+      "Promoted to AI/ML Lead following excellent performance and consistent contribution as an AI/ML Member.",
       "Lead AI/ML initiatives and guide members in building end-to-end machine learning projects and solutions.",
       "Conduct technical sessions and mentor students across ML concepts, experimentation, and implementation.",
     ],
@@ -409,6 +410,20 @@ export const EXPERIENCE: Experience[] = [
   },
   {
     id: 6,
+    startDate: "Aug '25",
+    endDate: "Sep '26",
+    title: "AI/ML Member",
+    company: "SRM Insider",
+    category: "academia",
+    summary: "Built AI/ML work and contributed to the club's technical domain.",
+    description: [
+      "Contributed to AI/ML projects, technical sessions, peer learning, and experimentation.",
+      "Recognized for excellent contribution and promoted to AI/ML Lead in September 2026.",
+    ],
+    skills: [SkillNames.PYTHON, SkillNames.PYTORCH, SkillNames.GIT],
+  },
+  {
+    id: 7,
     startDate: "2025",
     endDate: "Present",
     title: "AI/ML Member",
@@ -422,7 +437,7 @@ export const EXPERIENCE: Experience[] = [
     active: true,
   },
   {
-    id: 7,
+    id: 8,
     startDate: "2025",
     endDate: "2025",
     title: "Python Developer (Consultancy)",
