@@ -4,10 +4,8 @@ import React from "react";
 import { motion } from "motion/react";
 import {
   BrainCircuit,
-  Braces,
+  Code2,
   Database,
-  PanelsTopLeft,
-  Sparkles,
   Wrench,
 } from "lucide-react";
 import { SKILL_GROUPS, SKILLS } from "@/data/constants";
@@ -19,14 +17,7 @@ const ACCENT_BORDER: Record<"cyan" | "coral" | "gold", string> = {
   gold: "border-[#F6BA53]/20 bg-[#F6BA53]/[0.06] text-[#F6BA53]",
 };
 
-const GROUP_ICONS = [
-  BrainCircuit,
-  Sparkles,
-  PanelsTopLeft,
-  Database,
-  Braces,
-  Wrench,
-];
+const GROUP_ICONS = [BrainCircuit, Code2, Database, Wrench];
 
 const SKILL_ACCENT: Record<"cyan" | "coral" | "gold", string> = {
   cyan: "group-hover:border-[#38cdfa]/30",
@@ -76,20 +67,20 @@ export default function SkillsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.4, delay: groupIdx * 0.08 }}
-              className="group relative min-w-0 rounded-2xl border border-white/[0.08] bg-[#18181d] p-5 sm:p-7 shadow-[0_16px_40px_rgba(0,0,0,0.22)] transition-colors duration-300 hover:border-white/15"
+              className="group relative min-w-0 rounded-2xl border border-white/[0.08] bg-[#18181d] p-4 sm:p-5 shadow-[0_16px_40px_rgba(0,0,0,0.22)] transition-colors duration-300 hover:border-white/15"
             >
-              <div className="flex items-center gap-3.5 mb-6">
+              <div className="flex items-center gap-3 mb-4">
                 <span
-                  className={`inline-flex h-8 min-w-9 items-center justify-center rounded-md border px-2 text-xs font-mono font-semibold ${ACCENT_BORDER[group.accent]}`}
+                  className={`inline-flex h-7 min-w-8 items-center justify-center rounded-md border px-1.5 text-[11px] font-mono font-semibold ${ACCENT_BORDER[group.accent]}`}
                 >
                   {String(groupIdx + 1).padStart(2, "0")}
                 </span>
-                <h3 className="min-w-0 flex-1 font-sans text-lg sm:text-xl font-bold tracking-tight text-white">
+                <h3 className="min-w-0 flex-1 font-sans text-base sm:text-lg font-bold tracking-tight text-white">
                   {group.title}
                 </h3>
                 {React.createElement(GROUP_ICONS[groupIdx % GROUP_ICONS.length], {
                   "aria-hidden": true,
-                  className: `h-6 w-6 shrink-0 ${
+                  className: `h-5 w-5 shrink-0 ${
                     group.accent === "cyan"
                       ? "text-[#38cdfa]/65"
                       : group.accent === "coral"
@@ -99,7 +90,7 @@ export default function SkillsSection() {
                 })}
               </div>
 
-              <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-3 border-t border-white/[0.07] pt-5">
+              <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2 border-t border-white/[0.07] pt-4">
                 {group.items.map((key) => {
                   const skill = SKILLS[key];
                   return (
@@ -108,12 +99,12 @@ export default function SkillsSection() {
                       role="img"
                       aria-label={skill.label}
                       tabIndex={0}
-                      className={`group/skill relative z-0 flex h-11 min-w-11 items-center justify-center rounded-lg border border-transparent px-2 transition-colors hover:z-20 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${SKILL_ACCENT[group.accent]}`}
+                      className={`group/skill relative z-0 flex h-9 min-w-9 items-center justify-center rounded-lg border border-transparent px-1.5 transition-colors hover:z-20 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${SKILL_ACCENT[group.accent]}`}
                     >
                       <img
                         src={skill.icon}
                         alt=""
-                        className="h-7 w-7 shrink-0 object-contain transition-transform group-hover/skill:scale-110"
+                        className="h-6 w-6 shrink-0 object-contain transition-transform group-hover/skill:scale-110"
                         loading="lazy"
                       />
                       <span
@@ -131,7 +122,7 @@ export default function SkillsSection() {
                     {group.extraBadges.map((badge) => (
                       <span
                         key={badge}
-                        className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-white/65"
+                        className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 text-[11px] font-medium text-white/65"
                       >
                         {badge}
                       </span>

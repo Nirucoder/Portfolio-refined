@@ -264,18 +264,22 @@ export const SKILL_GROUPS: {
       SkillNames.NUMPY,
       SkillNames.STREAMLIT,
     ],
-    extraBadges: ["YOLOv8", "Roboflow", "SHAP"],
+    extraBadges: [
+      "YOLOv8",
+      "Roboflow",
+      "SHAP",
+      "Med42-v2 (70B)",
+      "Llama 3.1",
+      "RAG",
+    ],
   },
   {
-    title: "LLM & Generative AI",
-    accent: "coral",
-    items: [],
-    extraBadges: ["Med42-v2 (70B)", "Llama 3.1", "RAG"],
-  },
-  {
-    title: "Frontend Development",
+    title: "Languages & Frontend",
     accent: "gold",
     items: [
+      SkillNames.CPP,
+      SkillNames.C,
+      SkillNames.JAVA,
       SkillNames.TS,
       SkillNames.JS,
       SkillNames.REACT,
@@ -300,14 +304,8 @@ export const SKILL_GROUPS: {
     extraBadges: ["REST APIs", "SQLAlchemy"],
   },
   {
-    title: "Languages",
-    accent: "coral",
-    items: [SkillNames.CPP, SkillNames.C, SkillNames.JAVA],
-    extraBadges: [],
-  },
-  {
     title: "Developer Tools",
-    accent: "gold",
+    accent: "coral",
     items: [
       SkillNames.GIT,
       SkillNames.GITHUB,
