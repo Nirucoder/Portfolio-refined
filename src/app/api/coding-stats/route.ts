@@ -3,7 +3,8 @@ import { config } from "@/data/config";
 
 const STATS_REVALIDATE_SECONDS = 300;
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type ContributionDay = {
   date: string;
@@ -93,7 +94,7 @@ async function fetchLeetCodeStats(): Promise<CodingStatsPayload["leetcode"]> {
       `,
       variables: { username },
     }),
-    next: { revalidate: STATS_REVALIDATE_SECONDS },
+    cache: "no-store",
     signal: AbortSignal.timeout(5000),
   });
 
@@ -132,7 +133,7 @@ export async function GET() {
 
   return NextResponse.json(payload, {
     headers: {
-      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control": "private, no-store, max-age=0",
     },
   });
 }

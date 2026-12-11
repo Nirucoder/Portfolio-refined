@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowUpRight, Flame, Calendar } from "lucide-react";
+import { ArrowUpRight, Flame, Calendar, RefreshCw } from "lucide-react";
 import { SiGithub, SiLeetcode } from "react-icons/si";
 import { config } from "@/data/config";
 import Tilt3D from "@/components/ui/tilt-3d";
@@ -43,23 +43,57 @@ const LEVEL_COLORS: Record<number, string> = {
 export default function CodingStatsSection() {
   const [stats, setStats] = useState<CodingStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [hoveredDay, setHoveredDay] = useState<ContributionDay | null>(null);
+  const inFlightRef = useRef(false);
+  const lastRefreshAtRef = useRef(0);
+
+  const refreshStats = useCallback(async (force = false) => {
+    if (
+      inFlightRef.current ||
+      (!force && Date.now() - lastRefreshAtRef.current < 60_000)
+    ) {
+      return;
+    }
+
+    inFlightRef.current = true;
+    setRefreshing(true);
+    try {
+      const response = await fetch("/api/coding-stats", { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`Coding stats request failed (${response.status})`);
+      }
+
+      const data: CodingStatsResponse = await response.json();
+      setStats(data);
+      lastRefreshAtRef.current = Date.now();
+    } catch (error) {
+      console.error("Could not refresh coding stats.", error);
+    } finally {
+      inFlightRef.current = false;
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let mounted = true;
-    fetch("/api/coding-stats")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (mounted && data) setStats(data);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
-    return () => {
-      mounted = false;
+    const refreshWhenVisible = () => {
+      if (!document.hidden) void refreshStats();
     };
-  }, []);
+
+    void refreshStats(true);
+    const intervalId = window.setInterval(() => {
+      void refreshStats();
+    }, 5 * 60 * 1000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [refreshStats]);
 
   // Group daily contributions into 7-row week columns (last 52 weeks)
   const weeks = useMemo(() => {
@@ -243,15 +277,31 @@ export default function CodingStatsSection() {
                     </div>
                   </div>
 
-                  <a
-                    href={config.social.leetcode}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFA116] hover:underline"
-                  >
-                    View Profile
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => void refreshStats(true)}
+                      disabled={refreshing}
+                      aria-label="Refresh coding stats"
+                      title="Refresh coding stats"
+                      className="inline-flex items-center justify-center rounded-full p-1.5 text-white/50 transition-colors hover:bg-white/[0.06] hover:text-white disabled:cursor-wait disabled:opacity-60"
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${
+                          refreshing ? "animate-spin" : ""
+                        }`}
+                      />
+                    </button>
+                    <a
+                      href={config.social.leetcode}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFA116] hover:underline"
+                    >
+                      View Profile
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
                 </div>
 
                 {loading ? (
